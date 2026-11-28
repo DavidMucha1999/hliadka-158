@@ -26,18 +26,11 @@ function avCard(){const wrap=$("#hero-wrap");if(!wrap)return;const old=wrap.quer
  el.querySelectorAll("button").forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(one)return;S.save.copIdx=L[((k<0?0:k)+(+b.dataset.d)+L.length)%L.length];persist();try{SFX.play("click")}catch(x){}renderMenu()}})}
 {const rm=renderMenu;renderMenu=function(){const r=rm.apply(this,arguments);try{avCard()}catch(e){console.warn("avcard",e)}return r}}
 /* krok 1 grafiky: farba laku ako nastavenie pri kresleni (model sa stavia v zastupnej farbe) */
-function avPaint(o){return!!(o&&!(o.model&&typeof CMOD!=="undefined"&&CMOD[o.model])&&G3.prog&&G3.prog.m&&G3.prog.m.u&&G3.prog.m.u.uPaint)}
+function avPaint(o){return!!(o&&G3.prog&&G3.prog.m&&G3.prog.m.u&&G3.prog.m.u.uPaint)}
 /* krok 2 grafiky: vlastne modely namiesto jednoduchych – vzdialene auta, hasici, sanitka, taxi */
 SPECS.fire=Object.assign({},SPECS.truck,{len:8.2,h:3.15,wh:[1.5,6.5]});HSP["hasiči"]="fire";
-function avLow0(sp,o){const G=new Geo,L=sp.len,Z=x=>L/2-x,col=g3L(o.color||"#9aa3ad"),B=sp.body,hw=sp.van?.95:.88,dark=g3L("#101114"),gl=g3L("#1b2430"),n=B.length,yb=B[0][1],cx=L/2;
- for(let i=0;i<n-1;i++){const a=B[i],b=B[i+1];G.quad([-hw,a[1],Z(a[0])],[hw,a[1],Z(a[0])],[hw,b[1],Z(b[0])],[-hw,b[1],Z(b[0])],col,1);for(const s of[-1,1])G.tri([s*hw,yb,Z(cx)],[s*hw,a[1],Z(a[0])],[s*hw,b[1],Z(b[0])],col,1)}
- G.quad([-hw,yb,Z(0)],[hw,yb,Z(0)],[hw,yb,Z(L)],[-hw,yb,Z(L)],dark,0);
- const W=sp.win;if(W){for(const s of[-1,1]){const x=s*(hw+.012);G.quad([x,W[0][1],Z(W[0][0])],[x,W[1][1],Z(W[1][0])],[x,W[2][1],Z(W[2][0])],[x,W[3][1],Z(W[3][0])],gl,19)}const q=(p0,p1)=>G.quad([-hw*.86,p0[1]+.025,Z(p0[0])],[hw*.86,p0[1]+.025,Z(p0[0])],[hw*.86,p1[1]+.025,Z(p1[0])],[-hw*.86,p1[1]+.025,Z(p1[0])],gl,19);q(W[0],W[1]);q(W[2],W[3])}
- for(const x of sp.wh)for(const s of[-1,1])G.box(Math.min(s*(hw-.2),s*(hw+.02)),Math.max(s*(hw-.2),s*(hw+.02)),0,sp.r*2,Z(x)-sp.r,Z(x)+sp.r,dark,0);
- G.box(-hw*.82,hw*.82,(sp.ty||1)-.08,(sp.ty||1)+.03,Z(0)-.01,Z(0)+.02,PCOL.red,12);G.box(-hw*.82,hw*.82,(sp.fy||.8)-.06,(sp.fy||.8)+.04,Z(L)-.02,Z(L)+.01,PCOL.white,13);
- return{geo:G,wheels:[],plates:[]}}
+
 function avLow(sp,o){const G=new Geo,L=sp.len,Z=x=>L/2-x,B=sp.body,n=B.length,pl=!!o.pl,col=g3L(pl?"#f2f3f1":o.color||"#9aa3ad"),boxy=!!(sp.van||sp.truck||sp.bus),hw=sp.van?.95:.88,dark=g3L("#101114"),gl=g3L("#1b2430"),yb=B[0][1],W=sp.win,belt=W?W[0][1]:yb+.6,kc=boxy?.93:.74;
- if(G3.avOldLow)return avLow0(sp,o);
  const top=x=>{for(let i=1;i<n-2;i++){const a=B[i],b=B[i+1];if(x<=b[0]||i===n-3){const t=b[0]>a[0]?clamp((x-a[0])/(b[0]-a[0]),0,1):1;return a[1]+(b[1]-a[1])*t}}return B[n-2][1]};
  let xs=[0,L];for(let i=1;i<n-1;i++)xs.push(B[i][0]);if(W)for(const w of W)xs.push(w[0]);xs=xs.map(x=>clamp(x,0,L)).sort((a,b)=>a-b);{const u=[xs[0]];for(const x of xs)if(x-u[u.length-1]>.1)u.push(x);if(L-u[u.length-1]<.1)u[u.length-1]=L;else u.push(L);xs=[];for(let i=0;i<u.length;i++){xs.push(u[i]);if(i+1<u.length&&u[i+1]-u[i]>1.1)xs.push((u[i]+u[i+1])/2)}}
  const wAt=x=>{const e=Math.min(x,L-x);return hw*(e<.55?.83+.17*Math.sqrt(Math.max(0,e)/.55):1)},
@@ -199,7 +192,7 @@ function avFace(r,sp,o){if(!sp.body||sp.truck||sp.bus||sp.moto||sp.tractor||sp==
  {const yt2=sp.body[1]?sp.body[1][1]:belt,a0=Math.min(belt-.26,yt2-.21),a1=Math.min(belt-.1,yt2-.06);if(a1-a0>.06)[-1,1].forEach(s=>{const lo=Math.min(s*rw*.5,s*rw*.985),hi=Math.max(s*rw*.5,s*rw*.985),fc=g3L("#1a1b1e");G.box(lo,hi,a1-.012,a1,rz-.01,rz+.022,fc,0);G.box(lo,hi,a0,a0+.012,rz-.01,rz+.022,fc,0);G.box(s>0?lo:hi-.012,s>0?lo+.012:hi,a0,a1,rz-.01,rz+.022,fc,0);for(let k=1;k<3;k++){const y=a0+(a1-a0)*k/3;G.box(lo+.012,hi-.012,y-.003,y+.003,rz,rz+.012,[.25,.02,.02],0)}})}
  if(FR)avLampShape(G,FR,st.tl,1);
  /* svetelny pas medzi zadnymi svetlami (policajne auta a styl "bar"); kresli sa az po tvarovani svetiel, aby ho nestlacilo */
- if(sp.bow&&(st.tl==="bar"||o.police)&&!G3.avNoBar){const yt3=sp.body[1]?sp.body[1][1]:belt,b1=Math.min(belt-.1,yt3-.06),bh=.085,sl=.13,bo=sp.clad||sp===SPECS.bigsuv?.016:.004;let xi=rw*.47;if(FR)for(const k of FR.pk)if(k.k==="tail")xi=Math.min(xi,Math.min(Math.abs(k.x0),Math.abs(k.x1))-.004);
+ if(sp.bow&&(st.tl==="bar"||o.police)){const yt3=sp.body[1]?sp.body[1][1]:belt,b1=Math.min(belt-.1,yt3-.06),bh=.085,sl=.13,bo=sp.clad||sp===SPECS.bigsuv?.016:.004;let xi=rw*.47;if(FR)for(const k of FR.pk)if(k.k==="tail")xi=Math.min(xi,Math.min(Math.abs(k.x0),Math.abs(k.x1))-.004);
   const bq=(xa,ya,yb,c,m,dz)=>G.quad([-xa,ya,rz+dz+(b1-ya)*sl],[xa,ya,rz+dz+(b1-ya)*sl],[xa,yb,rz+dz+(b1-yb)*sl],[-xa,yb,rz+dz+(b1-yb)*sl],c,m);
   bq(xi,b1-bh,b1,[.12,.01,.01],3,.0052+bo);bq(xi-.008,b1-bh*.74,b1-bh*.3,red,6,.0075+bo);bq(xi,b1-bh-.007,b1-bh,[.03,.03,.035],0,.0058+bo)}
  if(st.gr==="wide"||st.gr==="mesh"||!["blank","slim","shield","big","split","slots","wide","mesh"].includes(st.gr)){G.box(-cw*.39,cw*.39,gy1,gy1+.014,fz-.035,fz+.02,chrome,9);G.box(-cw*.39,cw*.39,gy0-.014,gy0,fz-.035,fz+.02,chrome,9);for(const s of[-1,1])G.box(s*cw*.39-.007,s*cw*.39+.007,gy0,gy1,fz-.035,fz+.02,chrome,9)}
@@ -388,7 +381,7 @@ for(const k in SPECS){const sp=SPECS[k];if(!sp.body||!sp.win||sp.avNs)continue;c
 /* krok 25: tvar svetlometu podla znacky. Obdlznik svetla sa pretvori posunom vysky: u=0 vnutorna hrana, u=1 vonkajsia.
    Posuva sa vsetko, co k svetlu patri (priehlbina, vnutro, ramiky, krycie sklo), takze diely ostanu spolu. */
 function avLY(HL,fy){return HL==="slim"?[fy-.045,fy+.035]:HL==="round"||HL==="twin"?[fy-.1,fy+.06]:[fy-.085,fy+.045]}
-function avLampShape(G,F,HL,rear){const sh=rear?(HL==="round"?null:[.36,0,0,0]):{swept:[.5,0,0,0],slim:[0,0,.35,0],C:[.15,0,.3,0],T:[0,.4,0,0],Y:[.3,0,0,.25],fang:[.4,0,.15,0],rect:[.42,0,0,0],split:[.38,0,.08,0]}[HL];if(!sh||G3.avNoLS)return;const A=G.a,z0=rear?F.z-.035:F.z-.09,z1=rear?F.z+.09:F.z+F.D+.004;
+function avLampShape(G,F,HL,rear){const sh=rear?(HL==="round"?null:[.36,0,0,0]):{swept:[.5,0,0,0],slim:[0,0,.35,0],C:[.15,0,.3,0],T:[0,.4,0,0],Y:[.3,0,0,.25],fang:[.4,0,.15,0],rect:[.42,0,0,0],split:[.38,0,.08,0]}[HL];if(!sh)return;const A=G.a,z0=rear?F.z-.035:F.z-.09,z1=rear?F.z+.09:F.z+F.D+.004;
  for(const k of F.pk){if(k.k!==(rear?"tail":"lamp"))continue;const s=k.x0+k.x1<0?-1:1,xi=Math.min(Math.abs(k.x0),Math.abs(k.x1)),xo=Math.max(Math.abs(k.x0),Math.abs(k.x1)),h=k.y1-k.y0,ya=k.y0-.1,yb=Math.min(k.y1+.04,F.yt-.012),up=yb>k.y1+.012;
   for(let i=0;i+12<=A.length;i+=12){const x=A[i]*s,y=A[i+1],z=A[i+2];if(z<z0||z>z1||x<xi-.008||x>xo+.008||y<=ya||y>=(up?yb:k.y1+1e-4))continue;const u=Math.max(0,Math.min(1,(x-xi)/(xo-xi))),yL=k.y0+h*(sh[0]*(1-u)+sh[1]*u),yU=up?k.y1-h*(sh[2]*(1-u)+sh[3]*u):k.y1;
    A[i+1]=y<k.y0?ya+(y-ya)*(yL-ya)/(k.y0-ya):y<=k.y1?yL+(y-k.y0)*(yU-yL)/h:yU+(y-k.y1)*(yb-yU)/(yb-k.y1)}}}
@@ -399,7 +392,7 @@ function avCull(sh,C,list){if(!sh.drv||!C||!C.eye||!C.tgt)return;const ex=C.eye[
 
 /* krok 27: svet je rozdeleny na dlazdice 400 m. V jazde sa do tienovej mapy kreslia len dlazdice blizko auta
    (tien pokryva 70 m, predtym sa kreslilo vsetko do 1 km) a na obrazovku len dlazdice v zabere kamery. */
-function avWorldCull(sh,C,extra){if(!sh.drv||!sh.g3w||!C||!C.eye||!C.tgt||G3.avNoCull)return;const g=sh.g3w,nw=performance.now();let mp=g.avMp;if(!mp||nw-g.avMpT>2000){mp=g.avMp=new Map;g.avMpT=nw;const add=o=>{if(!o)return;for(const k in o){const m=o[k];if(m){const q=k.split(",");mp.set(m,[+q[0],+q[1]])}}};add(g.ch);add(g.x&&g.x.ch);add(g.lo)}
+function avWorldCull(sh,C,extra){if(!sh.drv||!sh.g3w||!C||!C.eye||!C.tgt)return;const g=sh.g3w,nw=performance.now();let mp=g.avMp;if(!mp||nw-g.avMpT>2000){mp=g.avMp=new Map;g.avMpT=nw;const add=o=>{if(!o)return;for(const k in o){const m=o[k];if(m){const q=k.split(",");mp.set(m,[+q[0],+q[1]])}}};add(g.ch);add(g.x&&g.x.ch);add(g.lo)}
  const ex=C.eye[0],ez=C.eye[2];let fx=C.tgt[0]-ex,fz=C.tgt[2]-ez;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;const hp=sh.hp,sx=hp.x+fx*33,sz=hp.y+fz*33,SR=190,tn=1.6,CS=400;
  for(const e of extra){const q=mp.get(e.m);if(!q)continue;const x0=q[0]*CS,z0=q[1]*CS,x1=x0+CS,z1=z0+CS;
   if(!e.noSh){const dx=Math.max(x0-sx,0,sx-x1),dz=Math.max(z0-sz,0,sz-z1);if(dx>SR||dz>SR)e.noSh=true}
@@ -421,7 +414,7 @@ function avArc(sh,c){c.aE=c.a;if(c.park||!sh.W||!sh.W.net)return;const E=sh.W.ne
 /* prednost v jazde: hlavna cesta, kruhovy objazd, pravidlo pravej ruky, odbocenie vlavo, vozidla s majakom */
 const AVPR={hwy:5,ring:4.5,main:4,sec:3,local:2,city:2,dirt:1};
 function avRk(e){return(AVPR[e.type]||2)+(e.fdSt==="av"?.5:0)}
-function avYield(sh,c,ni,rem,lanes,dt,now){const W3=sh.W,{N,E}=W3.net,n=N[ni];if(G3.avNoYield||n.tl||n.portal||n.e.length<3||rem<9){c.avYw=0;return false}
+function avYield(sh,c,ni,rem,lanes,dt,now){const W3=sh.W,{N,E}=W3.net,n=N[ni];if(n.tl||n.portal||n.e.length<3||rem<9){c.avYw=0;return false}
  const rk=avRk(E[c.e]),h=hTlAng(W3,ni,c.e)+Math.PI,left=c.nx!=null&&hAng(hTlAng(W3,ni,c.nx)-h)<-.6,go=c.avGo>now;let y=false;
  for(const ej of n.e){if(ej===c.e)continue;const oe=E[ej],l=lanes.get(ej*2+(oe.b===ni?1:0));if(!l||!l.length)continue;const o=l[l.length-1];if(o.id===-2||o===c)continue;const orem=oe.len-o.t;
   if(o.v>=1.5?orem>8+o.v*3.2:orem>16||go)continue;
@@ -432,9 +425,9 @@ function avYield(sh,c,ni,rem,lanes,dt,now){const W3=sh.W,{N,E}=W3.net,n=N[ni];if
  if(c.v<.6){c.avYw=(c.avYw||0)+dt;if(c.avYw>2.5+(Math.abs(c.id||0)%7)*.7){c.avYw=0;c.avGo=now+4}}
  return true}
 /* jazdne pruhy: dva pruhy na dialnici s predbiehanim a zaradenim spat, predbiehanie pomalych vozidiel cez protismer mimo mesta */
-function avLead(l,i,c,e){if(G3.avNoLane)return l[i+1];if(c.avOv)return null;const hwy=e.type==="hwy"&&c.avLo!=null;for(let j=i+1;j<l.length;j++){const o=l[j];if(hwy){if(Math.abs((o.avLo!=null?o.avLo:7.6)-c.avLo)<2.4)return o}else if(!o.avOv)return o}return null}
-function avLead2(l2,c,e2){if(G3.avNoLane)return l2[0];const hwy=e2.type==="hwy"&&c.avLo!=null&&c.avLe==="hwy";for(const o of l2){if(hwy){if(Math.abs((o.avLo!=null?o.avLo:7.6)-c.avLo)<2.4)return o}else if(!o.avOv)return o}return null}
-function avLanes(sh,lanes,dt,E){if(G3.avNoLane)return;for(const[k,l]of lanes){const e=E[k>>1];if(!e)continue;const ty=e.type,H=HROAD[ty],hwy=ty==="hwy";
+function avLead(l,i,c,e){if(c.avOv)return null;const hwy=e.type==="hwy"&&c.avLo!=null;for(let j=i+1;j<l.length;j++){const o=l[j];if(hwy){if(Math.abs((o.avLo!=null?o.avLo:7.6)-c.avLo)<2.4)return o}else if(!o.avOv)return o}return null}
+function avLead2(l2,c,e2){const hwy=e2.type==="hwy"&&c.avLo!=null&&c.avLe==="hwy";for(const o of l2){if(hwy){if(Math.abs((o.avLo!=null?o.avLo:7.6)-c.avLo)<2.4)return o}else if(!o.avOv)return o}return null}
+function avLanes(sh,lanes,dt,E){for(const[k,l]of lanes){const e=E[k>>1];if(!e)continue;const ty=e.type,H=HROAD[ty],hwy=ty==="hwy";
  if(e.ow||ty==="ring"||ty==="dirt"||ty==="city"){for(const c of l)if(c.avLo!=null||c.avOv){c.avLo=null;c.avOv=0;c.avLe=ty}continue}
  const opp=hwy?null:lanes.get(k^1);
  for(let i=0;i<l.length;i++){const c=l[i];if(c.fdPh)continue;const heavy=c.kind==="kamión"||c.kind==="autobus"||c.kind==="traktor",vd=H.sp*(c.vf||1),tick=(c.avLt=(c.avLt||Math.random()*.5)-dt)<=0;if(tick)c.avLt=.45+Math.random()*.3;
@@ -454,7 +447,7 @@ function avLanes(sh,lanes,dt,E){if(G3.avNoLane)return;for(const[k,l]of lanes){co
   if(c.avOv||c.avLo!=null){if(c.avLo==null)c.avLo=base;const tg=c.avOv?-base:base;c.avLo+=clamp(tg-c.avLo,-2.3*dt,2.3*dt);if(!c.avOv&&Math.abs(c.avLo-base)<.01)c.avLo=null}}}}
 /* plynulost: nove modely aut sa tvoria najviac raz za sekundu, dovtedy sa pouzije uz hotovy model rovnakeho typu */
 function avSubK(sp,o){return(Object.keys(SPECS).find(k=>SPECS[k]===sp)||"")+"|"+(o.lod?1:0)+(avPaint(o)?1:0)+(o.police?1:0)+(o.trailer?"t":"")+(o.tow||"")+(o.bus?"b":"")}
-function avVehSub(sp,o){const sh=S.shift;if(!sh||!sh.drv||S.screen!=="heli"||G3.avNoSub||o.lod)return null;if(performance.now()-(G3.avGenT||0)>(Math.abs(sh.dv&&sh.dv.v||0)>3?12e3:800))return null;const M=G3.avSub,s=M&&M.get(avSubK(sp,o));return s&&G3.vcache.get(s.key)===s.v?s.v:null}
+function avVehSub(sp,o){const sh=S.shift;if(!sh||!sh.drv||S.screen!=="heli"||o.lod)return null;if(performance.now()-(G3.avGenT||0)>(Math.abs(sh.dv&&sh.dv.v||0)>3?12e3:800))return null;const M=G3.avSub,s=M&&M.get(avSubK(sp,o));return s&&G3.vcache.get(s.key)===s.v?s.v:null}
 function avVehKeep(sp,o,v,key){try{if(o.lod)return;G3.avGenT=performance.now();(G3.avSub||(G3.avSub=new Map)).set(avSubK(sp,o),{v,key})}catch(e){}}
 function avWarm(sh){if(sh.avWarm||!sh.drv)return;sh.avWarm=1;const M=G3.avSub||(G3.avSub=new Map);let n=0;for(const c of sh.cars){if(c.kind==="traktor"||c.fdPh)continue;try{const sp=avSp(c),o=avO(c,false);if(!sp||!o||o.lod)continue;const k=avSubK(sp,o),s=M.get(k);if(s&&G3.vcache.get(s.key)===s.v)continue;G3.avGenT=0;g3Veh(sp,o);if(++n>36)break}catch(e){}}G3.avGenT=performance.now();sh.avWarmN=n}
 /* tvary: vlastna silueta a oble rohy – hatchback a kupe */
@@ -478,7 +471,7 @@ Object.assign(SPECS.pickup,{sideK:1.25,sideB:1.15,body:[[0,.55,.04],[0,1.15,.04]
 /* postoj a kolesa: [znizenie spodku, +polomer kolesa, sirka pneumatiky, rozchod von, profil, medzera v podbehu] */
 const AVST={hatch:[.12,.01,.245,.012,"",.055],coupe:[.12,.02,.27,.02,"l",.045],suv:[.14,.012,.26,.018,"",.06],combi:[.12,.01,.245,.012,"",.055],liftback:[.12,.015,.25,.015,"l",.05],van:[.1,.01,.25,.01,"h",.06],bigsuv:[.14,.015,.28,.022,"",.06],sport:[.12,.025,.29,.025,"l",.045],sedan:[.12,.01,.245,.012,"",.055],city:[.11,.01,.235,.01,"",.055],mpv:[.12,.01,.245,.012,"",.055],suvcoupe:[.14,.012,.27,.02,"l",.055],combis:[.12,.015,.26,.018,"l",.05],super:[.08,.015,.28,.012,"l",.045],cabrio:[.12,.015,.255,.012,"l",.05],pickup:[.14,.015,.28,.02,"h",.065]};
 for(const k of["hatch","coupe","suv","combi","liftback","van","bigsuv","sport","sedan","city","mpv","suvcoupe","combis","super","cabrio","pickup"]){const s=SPECS[k],B=s.body;s.fy=Math.min(s.fy||.8,B[B.length-2][1]-.08);
- const t=AVST[k],e=B[B.length-1];if(t&&!G3.avNoStance){B[0]=[B[0][0],B[0][1]-t[0],B[0][2]];B[B.length-1]=[e[0],e[1]-t[0],e[2]];s.r+=t[1];s.tw=t[2];s.trk=t[3];s.tp=t[4];s.arG=t[5]}}
-function avGrilleShape(G,F,GR){if(G3.avNoGS||GR==="split"||GR==="slots"||GR==="shield")return;const A=G.a,z0=F.z-.09,z1=F.z+.06,big=GR==="big";for(const k of F.pk){if(k.k!=="gr")continue;const h=k.y1-k.y0,hx=Math.max(Math.abs(k.x0),Math.abs(k.x1));if(h<.05)continue;
+ const t=AVST[k],e=B[B.length-1];if(t){B[0]=[B[0][0],B[0][1]-t[0],B[0][2]];B[B.length-1]=[e[0],e[1]-t[0],e[2]];s.r+=t[1];s.tw=t[2];s.trk=t[3];s.tp=t[4];s.arG=t[5]}}
+function avGrilleShape(G,F,GR){if(GR==="split"||GR==="slots"||GR==="shield")return;const A=G.a,z0=F.z-.09,z1=F.z+.06,big=GR==="big";for(const k of F.pk){if(k.k!=="gr")continue;const h=k.y1-k.y0,hx=Math.max(Math.abs(k.x0),Math.abs(k.x1));if(h<.05)continue;
   for(let i=0;i+12<=A.length;i+=12){const x=A[i],y=A[i+1],z=A[i+2];if(z<z0||z>z1||Math.abs(x)>hx+.004||y<k.y0-.02||y>k.y1+.02)continue;const v=Math.max(0,Math.min(1,(y-k.y0)/h));A[i]=x*(big?1-.2*Math.pow(Math.abs(2*v-1),1.6):1-.24*(1-v))}}}
 /*</auta-av>*/

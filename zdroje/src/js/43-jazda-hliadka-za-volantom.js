@@ -314,7 +314,7 @@ function fdMedian(W3,G,T,e,a,b){const p=hPtAt(e.pts,e.cum,a),q=hPtAt(e.pts,e.cum
   if((i+Math.round(a/10))%3===1){const s=3.3+((Math.round(mx+mz)%7)+7)%7*.1;g.cyl(mx,mz,y+.2,y+.2+s*.6,.12,.09,5,g3L("#4a3a2a"),0);g.sblob(mx,y+.2+s*.98,mz,s*.3,s*.46,s*.3,hTreeCol(Math.round(mx*.1+mz*.1)),28,Math.abs(Math.round(mx+mz)));(W3.fdSg||(W3.fdSg=[])).push([mx,mz])}}}
 {const s2=hStreetFx;hStreetFx=function(W3,G,T){try{fdStCls(W3)}catch(e){}return s2(W3,G,T)}}
 /* krok 16: detaily budov – kominy, vikiere, balkony, vchody so strieskou, dvory v blokoch stareho mesta */
-function hBldFx(g,W3,b,X0,X1,Z0,Z1,Y,rot){const k=b.k;if(k==="ware"||k==="fuel"){hBldInd(g,W3,b,X0,X1,Z0,Z1,Y,rot);return}if(G3.fdNoBld||k!=="old"&&k!=="mid"&&k!=="panel"&&k!=="res")return;
+function hBldFx(g,W3,b,X0,X1,Z0,Z1,Y,rot){const k=b.k;if(k==="ware"||k==="fuel"){hBldInd(g,W3,b,X0,X1,Z0,Z1,Y,rot);return}if(k!=="old"&&k!=="mid"&&k!=="panel"&&k!=="res")return;
  const h0=Math.abs(Math.sin(b.x0*12.9898+b.z0*78.233)*43758.5453)%1,hk=i=>Math.abs(Math.sin((h0+i)*91.17)*4375.85)%1,L=g3L,dx=X1-X0,dz=Z1-Z0,lx=dx>=dz,top=Y+b.h,A0=lx?X0:Z0,A1=lx?X1:Z1,
   FB=(a0,a1,o0,o1,y0,y1,sg,c,m)=>{if(lx)g.box(a0,a1,y0,y1,sg>0?Z1+o0:Z0-o1,sg>0?Z1+o1:Z0-o0,c,m);else g.box(sg>0?X1+o0:X0-o1,sg>0?X1+o1:X0-o0,y0,y1,a0,a1,c,m)};
  if(b.roof==="gable"){const hw=Math.min(dx,dz)/2+.4,rh=Math.min(dx,dz)*.42,mid=lx?(Z0+Z1)/2:(X0+X1)/2,yr=o=>top+rh*(1-Math.abs(o)/hw),
@@ -328,7 +328,7 @@ function hBldFx(g,W3,b,X0,X1,Z0,Z1,Y,rot){const k=b.k;if(k==="ware"||k==="fuel")
  if(k!=="old"){const ne=k==="res"?1:Math.max(1,Math.floor((A1-A0)/24)),sg=hk(5)<.5?-1:1,w=k==="res"?.55:.8;
   for(let i=0;i<ne;i++){const al=k==="res"?A0+(A1-A0)*(.3+.4*hk(6)):(Math.floor((A0+(A1-A0)*(i+.5)/ne)/3.2)+.5)*3.2;
    FB(al-w,al+w,0,.07,Y,Y+2.15,sg,L("#4a3426"),0);FB(al-w-.5,al+w+.5,0,1.3,Y+2.4,Y+2.55,sg,k==="res"?h8Roof(L(b.rc||"#8e3b2e")):L("#6e747c"),0);FB(al-w-.3,al+w+.3,0,1.1,Y,Y+.16,sg,L("#b3b1aa"),0)}}}
-{const s3=hStreetFx;hStreetFx=function(W3,G,T){s3(W3,G,T);try{const C=W3.city;if(!C||G3.fdNoBld)return;const GS=130,K=Math.floor(C.r/GS),tr=g3L("#4a3a2a");for(let i=-K;i<K;i++)for(let j=-K;j<K;j++){const cx=C.x+(i+.5)*GS,cz=C.y+(j+.5)*GS;if(Math.hypot(cx-C.x,cz-C.y)>=240)continue;if(!W3.bld.some(b=>b.k==="old"&&!b.nodraw&&Math.abs((b.x0+b.x1)/2-cx)<60&&Math.abs((b.z0+b.z1)/2-cz)<60))continue;
+{const s3=hStreetFx;hStreetFx=function(W3,G,T){s3(W3,G,T);try{const C=W3.city;if(!C)return;const GS=130,K=Math.floor(C.r/GS),tr=g3L("#4a3a2a");for(let i=-K;i<K;i++)for(let j=-K;j<K;j++){const cx=C.x+(i+.5)*GS,cz=C.y+(j+.5)*GS;if(Math.hypot(cx-C.x,cz-C.y)>=240)continue;if(!W3.bld.some(b=>b.k==="old"&&!b.nodraw&&Math.abs((b.x0+b.x1)/2-cx)<60&&Math.abs((b.z0+b.z1)/2-cz)<60))continue;
   const a=39,y=T(cx,cz),g=G(cx,cz);g.box(cx-a,cx+a,y,y+.07,cz-a,cz+a,g3L("#b9b2a2"),36);
   [[-15,-14],[16,-12],[-13,15],[14,16]].forEach(([ox,oz],q)=>{const x=cx+ox,z=cz+oz,s=4+((i*3+j*5+q*7+40)%5)*.25;g.cyl(x,z,y,y+s*.6,.13,.1,5,tr,0);g.sblob(x,y+s*.98,z,s*.3,s*.48,s*.3,hTreeCol(i+j+q),28,Math.abs(i*7+j*3+q))});
   hPut(g,hBenchGeo(),cx-4,y+.07,cz,0);hPut(g,hBenchGeo(),cx+4,y+.07,cz,Math.PI);g.box(cx-27,cx-21,y,y+2.5,cz+24,cz+29,g3L("#a89a84"),0);g.box(cx-27.3,cx-20.7,y+2.5,y+2.65,cz+23.7,cz+29.3,g3L("#5d646c"),0)}}catch(e){console.warn("dvory",e)}}}
@@ -357,7 +357,7 @@ function hFurn(W3,G,T){const{N,E}=W3.net,sg=W3.fdSg||(W3.fdSg=[]),L=g3L,free=(x,
  for(const b of W3.bld){if(b.k!=="panel"||b.nodraw)continue;const lx=b.x1-b.x0>=b.z1-b.z0,cx=lx?b.x0-3.2:(b.x0+b.x1)/2,cz=lx?(b.z0+b.z1)/2:b.z0-3.2;if(!free(cx,cz,1.5))continue;const y=T(cx,cz),g=G(cx,cz),ax=lx?1:2.4,az=lx?2.4:1;g.box(cx-ax,cx+ax,y,y+.06,cz-az,cz+az,L("#9a9a96"),0);
   ["#d9b21c","#2f5aa8","#3a8a5a"].forEach((c,i)=>{const x=cx+(lx?0:(i-1)*1.45),z=cz+(lx?(i-1)*1.45:0),hx=lx?.45:.55,hz=lx?.55:.45;g.box(x-hx,x+hx,y+.06,y+1.15,z-hz,z+hz,L(c),0);g.box(x-hx-.04,x+hx+.04,y+1.15,y+1.24,z-hz-.04,z+hz+.04,L("#2a2d31"),0)})}
  N.forEach((n,ni)=>{if(n.e.length<3||n.rbc||n.rbn!=null||n.e.some(ei=>E[ei].type!=="city")||!n.e.some(ei=>E[ei].fdSt==="old"||E[ei].fdSt==="av"))return;const hw=HROAD.city.w/2;for(const ei of n.e){const a=hTlAng(W3,ni,ei),ux=Math.cos(a),uz=Math.sin(a);for(const sd of[-1,1])for(const d of[10.2,11.7,13.2]){const x=n.x+ux*d-uz*sd*(hw+.55),z=n.y+uz*d+ux*sd*(hw+.55),y=T(x,z)+.19;G(x,z).cyl(x,z,y,y+.75,.07,.06,5,L("#3a3d42"),9)}}})}
-{const s4=hStreetFx;hStreetFx=function(W3,G,T){s4(W3,G,T);if(G3.fdNoFurn)return;try{hFurn(W3,G,T)}catch(e){console.warn("furn",e)}}}
+{const s4=hStreetFx;hStreetFx=function(W3,G,T){s4(W3,G,T);try{hFurn(W3,G,T)}catch(e){console.warn("furn",e)}}}
 /* krok 18: sklady a cerpacie stanice na predmesti */
 function hBldInd(g,W3,b,X0,X1,Z0,Z1,Y,rot){const L=g3L,rs=b.rs||1,xf=rs>0?X1:X0,cz=(Z0+Z1)/2,F=(o0,o1,y0,y1,z0,z1,c,m)=>g.box(rs>0?xf+o0:xf-o1,rs>0?xf+o1:xf-o0,Y+y0,Y+y1,z0,z1,c,m),P=[];
  if(b.k==="ware"){F(0,13,0,.05,Z0-2,Z1+2,L("#55595f"),0);F(0,2.2,.05,1.1,Z0+1,Z1-1,L("#9a9a96"),0);for(let z=Z0+4;z<Z1-3;z+=7){F(0,.1,1.1,4.6,z-2,z+2,L("#5d646c"),9);F(.1,.14,2.2,2.3,z-2,z+2,L("#3a3d42"),9);F(.1,.14,3.4,3.5,z-2,z+2,L("#3a3d42"),9)}}
