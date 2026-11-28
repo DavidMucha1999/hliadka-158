@@ -1,7 +1,6 @@
-# Zdroje úprav – Hliadka 158
+# Zdroje – Hliadka 158
 
-Úpravy hry sa robia skriptami, ktoré vkladajú bloky kódu do `Hliadka 158.html`.
-Hru sa dá kedykoľvek zostaviť znova od zálohy.
+Hra je jedna stránka `Hliadka 158.html` (v repozitári `index.html`). Skladá sa zo zdrojových súborov v priečinku `src/`.
 
 ## Zostavenie hry
 
@@ -9,33 +8,40 @@ Hru sa dá kedykoľvek zostaviť znova od zálohy.
 sh postav.sh
 ```
 
-Postup: `zalohy/pred-grafika.html` → `grafika.py` → `stop_f1.py` … `stop_f5.py` → `stop_f7.py` → `stop_f8.py` → `stop_f9.py` → `chase_sipka.py` → `drive_fd.py` → `info_o.py` → `menu_pv.py` → `auta_av.py` → `mapa_mo.py` → `cv_uprava.py` → `../Hliadka 158.html`.
+`postav.py` vezme šablónu `src/hra.html`, na miesta `@@css:súbor@@` vloží štýly zo `src/css/` a na miesto `@@js@@` vloží všetky skripty zo `src/js/` v poradí podľa čísla v názve. `syntax.py` potom skontroluje syntax výsledného skriptu (ak je nainštalovaný Node.js).
 
+Stavba nič neprepisuje ani nezáplatuje – výsledok je presne spojenie zdrojových súborov. Úpravy hry sa robia priamo v súboroch v `src/`.
 
 ## Obsah
 
-| Súbor | Čo robí |
+| Súbor | Čo obsahuje |
 |---|---|
-| `grafika.py` | Grafika leteckého režimu (mapa, les, polia, tiene, noc, dedinské lampy) |
-| `stop_f1.py` + `stop/f1.*` | Cestná kontrola: otázky, rozpory, trpezlivosť, prehliadka s dôvodom, záznam o priestupku |
-| `stop_f2.py` + `stop/f2.*` | Stanovište, ručný radar, postrehy pri meraní, reakcie na výzvu |
-| `stop_f3.py` + `stop/f3.*` | Akcie zmeny, spolujazdec, eskalácia a posila, pátranie |
-| `stop_f4.py` + `stop/f4.*` | Vyhodnotenie zmeny so známkou a rozborom chýb |
-| `stop_f5.py` + `stop/f5.js` | 3D scéna kontroly: príjazd posily, vodič vonku a spútaný, spolujazdec v aute, balíček v priekope |
-| `stop_f7.py` + `stop/f7.*` | Prehľadnosť kontroly: 3 stĺpce, skrývateľná scéna, zápisník zistení, dôkazy a návrhy opatrení v zázname |
-| `stop_f8.py` + `stop/f8.*` | Pás postupu, tip na ďalší krok, cena trpezlivosti na tlačidlách, úrovne pomoci (nastavenia + 🧭 v kontrole) |
-| `stop_f9.py` + `stop/f9.*` | Interaktívna kontrola v 3D: pohľad do auta (V), miesta na preskúmanie, baterka v noci, doklad v ruke (⤢) |
-| `chase_sipka.py` + `chase/sipka.js` | Šípka nad unikajúcim vozidlom pri prenasledovaní, na okraji obrazovky keď je mimo záberu |
-| `drive_fd.py` + `drive/fd.*` | Nový režim Hliadka za volantom: jazda policajným autom po mape, radar a zastavovanie vozidiel, navigácia s minimapou a mapou (M), výjazdy od vysielačky, naháňačky so zátarasom a vytlačením (kroky 1 – 4) |
-| `info_o.py` + `info/o.*` | Obrazovka „O hre“ v hlavnom menu |
-| `menu_pv.py` + `menu/pv.*` | Vzhľad hlavnej obrazovky: päť rozložení a pôvodné, voľba v Nastaveniach |
-| `auta_av.py` + `auta/` | Vozidlá: vlastný generátor karosérií namiesto vložených modelov, značky a typy áut v premávke, poškodenie, pohyb karosérie, stopy, svetlá, kolesá, interiér |
-| `mapa_mo.py` | Opravy mapy hliadky: rieka mimo ulíc, štadión mimo ciest, budovy mimo vody a ciest, cesta na základňu |
-| `cv_uprava.py` | Hlavička stránky (jazyk, popis, ikona), oprava oznamu testovacieho profilu, údaj o modeloch áut |
-| `nahlad/` | Ukážková kópia hry s prepínačom návrhov menu (pomôcka pri výbere, nie je súčasťou hry ani repozitára) |
+| `src/hra.html` | Šablóna stránky: hlavička, kostra tela, miesta na vloženie štýlov a skriptu |
+| `src/css/` | Štýly; číslo v názve určuje poradie na stránke |
+| `src/js/` | Skript hry rozdelený na časti; číslo v názve určuje poradie |
+| `postav.sh`, `postav.py` | Zostavenie hry |
+| `syntax.py` | Kontrola syntaxe zostavenej hry |
 | `zverejni.sh` | Skopíruje hru a zdroje do priečinka `github` a nahrá ich na GitHub |
-| `zalohy/pred-grafika.html` | Základ pre `postav.sh` (hra pred grafikou leteckého režimu); zálohy nie sú v repozitári |
-| `zalohy/pred-f1.html` | Hra s grafikou, pred prestavbou kontroly |
-| `hlas_zvuk.py`, `hx/` | Staršie úpravy (hlas a zvuky, režim Posádka). Sú už obsiahnuté v zálohách, slúžia len ako referencia |
 
-Skripty sú opakovateľné: každý blok najprv odstráni svoju starú verziu a vloží novú.
+## Skript hry (`src/js/`)
+
+Celý skript je jedna uzavretá funkcia, časti na seba nadväzujú a nedajú sa spúšťať samostatne. Poradie súborov je záväzné.
+
+| Súbory | Oblasť |
+|---|---|
+| `01` – `03` | Základ: ukladanie, údaje, kreslenie v 2D, policajt a osoby, menu, hliadka a naháňačka v 2D |
+| `04` – `05` | 3D grafika: vozidlá, svet, kreslenie scény |
+| `06` – `13` | Druhy služby: kontrola, hranica, príbeh, mesto, kriminálka, dispečing, dav, voda, akadémia, výsledky, kariéra, domov a základňa |
+| `14` – `22` | Letecký režim: let, kabína, svet, premávka, mapa, posádka, grafika, operácie, počasie, noc |
+| `23` | Voda a dispečing (druhá verzia), spustenie hry |
+| `24` – `33` | Doplnky leteckého režimu, hlas a zvuky |
+| `34` – `41` | Cestná kontrola: otázky a záznam, stanovište a radar, akcie a posila, vyhodnotenie, 3D scéna, prehľadnosť, pomoc, pohľad do auta |
+| `42` | Šípka nad unikajúcim vozidlom pri naháňačke |
+| `43` | Hliadka za volantom: jazda po mape, premávka, chodci, parkovanie, priestupky |
+| `44` – `45` | Obrazovka „O hre“, vzhľad hlavnej obrazovky |
+| `46` | Vozidlá: generátor karosérií, kolesá, svetlá, lak, interiér, správanie premávky |
+| `47` | Spustenie po načítaní |
+
+## Stav kódu
+
+Rozdelenie na súbory vzniklo rozrezaním hotovej hry, správanie hry sa ním nezmenilo. Kód je historicky vrstvený: mnohé funkcie sú v neskorších súboroch prekryté novšou verziou, ktorá volá tú pôvodnú. Zlučovanie týchto vrstiev a odstraňovanie nepoužívaného kódu prebieha postupne.

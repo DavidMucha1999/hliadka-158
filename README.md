@@ -31,5 +31,5 @@ Netreba nič inštalovať. Hra je určená pre počítač s klávesnicou a myšo
 ## Zdrojový kód
 
 - [`index.html`](index.html) – zostavená hra.
-- [`zdroje/`](zdroje) – skripty a moduly, ktorými sa do hry vkladajú jednotlivé úpravy (cestná kontrola, 3D scéna, Hliadka za volantom, vozidlá, mapa, obrazovka O hre). Popis je v [`zdroje/README.md`](zdroje/README.md). Základná záloha hry, od ktorej sa zostavuje, v repozitári nie je.
+- [`zdroje/`](zdroje) – zdrojové súbory hry: šablóna stránky, štýly a skript rozdelený na časti podľa oblastí. Hra sa z nich zostaví príkazom `sh zdroje/postav.sh`. Popis je v [`zdroje/README.md`](zdroje/README.md).
 - [`CHANGELOG.md`](CHANGELOG.md) – zoznam zmien.

@@ -6,12 +6,12 @@ cd "$(dirname "$0")"
 Z="$(pwd)"
 cd ../github
 cp "../Hliadka 158.html" index.html
-# zdroje bez zaloh (zalohy maju 15 MB a su len zakladom pre zostavenie)
+# zdroje: sablona, styly a skripty v src/ + stavba; z nich sa da hra zostavit (sh zdroje/postav.sh)
 rm -rf zdroje
 mkdir zdroje
 cp "$Z"/README.md "$Z"/*.sh "$Z"/*.py zdroje/
-for d in stop drive chase info menu hx auta; do cp -r "$Z/$d" zdroje/; done
-git add -A index.html README.md CHANGELOG.md zdroje
+cp -r "$Z/src" zdroje/
+git add -A index.html README.md CHANGELOG.md .gitattributes zdroje
 if git diff --cached --quiet; then echo "Bez zmien – nie je co nahrat."; exit 0; fi
 git commit -q -m "${1:-Aktualizácia hry}
 

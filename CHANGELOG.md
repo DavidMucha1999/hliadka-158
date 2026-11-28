@@ -9,6 +9,7 @@ Najnovšie zmeny sú hore.
 - **Lak a sklo:** lak má lesklú vrchnú vrstvu s ostrým odleskom slnka a svetlým pásom odrazu oblohy na hranách karosérie, farby sú sýtejšie a metalíza sa zblízka jemne trblieta. Sklá áut sú tmavšie a čistejšie, už nepôsobia mliečne.
 - **Svetelný pás vzadu:** policajné autá a civilné autá so štýlom svetiel „pás“ majú medzi zadnými svetlami súvislý červený svetelný pás cez celú šírku namiesto tenkej čiary.
 - **Nové tvary aj pre zvyšné autá:** malé mestské auto, MPV, SUV kupé, veľké kombi, superauto, kabriolet a pickup dostali oblé rohy, klenutú strechu a kapotu, vyklenuté boky, nižší postoj a širšie kolesá. Týka sa to aj dvoch najvyšších policajných áut.
+- **Prestavba zdrojov (krok 1):** hra sa už neskladá zo zálohy a záplatových skriptov, ale zo zdrojových súborov v `zdroje/src/` (šablóna, 16 štýlov, 47 častí skriptu). Repozitár sa tým dá zostaviť sám. Hra samotná sa nezmenila.
 
 - **Maska a nárazníky:** maska už nie je obdĺžnik. Bežné masky sa zužujú smerom dole, veľké masky majú šesťuholníkový tvar. Spodný otvor predného nárazníka je lichobežník s lamelami, v rohoch sú šikmé prieduchy so svetelným pásikom namiesto hranatých hmloviek. Zadný nárazník má tmavý difúzor, športové autá s rebrami.
 

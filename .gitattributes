@@ -1,0 +1,3 @@
+# zdrojove subory vzdy s koncami riadkov LF, aby stavba z repozitara dala rovnaky vysledok
+zdroje/src/** text eol=lf
+index.html text eol=lf

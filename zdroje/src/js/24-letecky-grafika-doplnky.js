@@ -1,0 +1,8 @@
+/*<hgl-gfx>*/{const hHills=sh=>{const g=sh.g3w;if(!g)return null;if(g._hills)return g._hills;const c0=HW/2,N=360,R0=4500,R1=8800,NR=14,Rr=seeded(4242),ph=[];for(let k=0;k<8;k++)ph.push(Rr()*6.283);
+const H=(a,r)=>{const t=(r-R0)/(R1-R0),e=Math.min(1,t/.22)*(1-.25*t),n=.5+.22*Math.sin(a*3+ph[0])+.14*Math.sin(a*7+ph[1]+t*2)+.08*Math.sin(a*17+ph[2]+t*5)+.05*Math.sin(a*31+ph[3]-t*7)+.04*Math.sin(t*9+a*5+ph[4]);return Math.max(0,e*(40+380*n*n))-3};
+const P=(a,r)=>[c0+Math.cos(a)*r,H(a,r),c0+Math.sin(a)*r];
+const Nm=(a,r)=>{const p=P(a,r),pa=P(a+6/r,r),pr=P(a,r+6),ux=pa[0]-p[0],uy=pa[1]-p[1],uz=pa[2]-p[2],vx=pr[0]-p[0],vy=pr[1]-p[1],vz=pr[2]-p[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(ny<0){nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1;return[nx/l,ny/l,nz/l]};
+const col=(a,r)=>{const h=H(a,r),f=.5+.5*Math.sin(a*11+ph[5]+r*.0011)*Math.sin(a*4+ph[6]-r*.0007);return g3Mix(g3L("#56603a"),g3L("#22381f"),Math.min(1,Math.max(0,f*1.3-.15+h/700)))};
+const A=[],V=(a,r)=>{const p=P(a,r),n=Nm(a,r),c=col(a,r);A.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],32,0,0)},rr=i=>R0+(R1-R0)*Math.pow(i/NR,1.3);
+for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=(j+1)/N*6.2832;for(let i=0;i<NR;i++){const r0=rr(i),r1=rr(i+1);V(a0,r0);V(a1,r0);V(a1,r1);V(a0,r0);V(a1,r1);V(a0,r1)}}
+return g._hills=g3Up({a:A})};const x0=hX3D;hX3D=function(sh,C,extra){x0.apply(this,arguments);try{if(!hLo()){const m=hHills(sh);if(m)extra.push({m,M:M4.tr(0,0,0),noSh:true})}}catch(e){}}}/*</hgl-gfx>*/

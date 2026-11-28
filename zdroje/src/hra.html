@@ -1,0 +1,87 @@
+<!doctype html><html lang="sk"><head><meta charset=utf8><meta name="description" content="Hliadka 158 – hra o službe polície, ktorá beží priamo v prehliadači: cestné kontroly, jazda hliadkovým autom po mape okresu, vrtuľník a ďalšie druhy služby."><meta property="og:title" content="Hliadka 158"><meta property="og:description" content="Hliadka 158 – hra o službe polície, ktorá beží priamo v prehliadači: cestné kontroly, jazda hliadkovým autom po mape okresu, vrtuľník a ďalšie druhy služby."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z' fill='%23162a52' stroke='%23f2c230' stroke-width='4'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%23f2c230' text-anchor='middle'%3E158%3C/text%3E%3C/svg%3E"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@@css:01-zaklad.css@@</style><title>Hliadka 158</title><style id="h-bellyx-css">@@css:02-letecky-spodna-kamera.css@@</style><style id="hx-css">@@css:03-letecky-posadka.css@@</style><style id="f1-css">@@css:04-kontrola-1.css@@</style><style id="f2-css">@@css:05-kontrola-2.css@@</style><style id="f3-css">@@css:06-kontrola-3.css@@</style><style id="f4-css">@@css:07-kontrola-4.css@@</style><style id="f7-css">@@css:08-kontrola-7.css@@</style><style id="f8-css">@@css:09-kontrola-8.css@@</style><style id="f9-css">@@css:10-kontrola-9.css@@</style><style id="fd-css">@@css:11-jazda.css@@</style><style id="oh-css">@@css:12-o-hre.css@@</style><style id="pv-css">@@css:13-menu-vzhlad.css@@</style><style id="av-css">@@css:14-vozidla.css@@</style></head><body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>@@css:15-hlavny.css@@</style>
+
+<div class="wrap" id="app">
+  <header class="hud" id="hud"></header>
+  <main>
+    <section id="scr-menu"></section>
+    <section id="scr-patrol" hidden>
+      <div class="ptop">
+        <div><p class="eyebrow" id="p-loc"></p><h2 id="p-ttl">Hliadka v teréne</h2><div class="chips" id="p-chips"></div></div>
+        <button class="btn ghost" id="btn-end">Ukončiť zmenu</button>
+      </div>
+      <div class="road-card">
+        <canvas id="road" aria-label="Cesta s premávkou. Kliknutím na vozidlo ho zastavíš."></canvas>
+        <div class="road-hint" id="road-hint"></div>
+      </div>
+      <div class="prow">
+        <div class="card radar">
+          <div class="limwrap"><div id="p-lim"></div><span class="trucklim" id="p-tlim"></span></div>
+          <div class="readout">
+            <span class="eyebrow">Radar · posledné meranie</span>
+            <span class="digits" id="rd-speed">---</span>
+            <span class="muted" id="rd-info">Čakám na vozidlo…</span>
+          </div>
+          <p class="eyebrow rlist-h">Zmerané vozidlá · kliknutím zastavíš</p>
+          <div class="rlist" id="rlist"></div>
+        </div>
+        <div class="card">
+          <p class="eyebrow" style="margin-bottom:8px">Táto zmena</p>
+          <div class="sinfo kv" id="p-shift"></div>
+          <div id="p-mate"></div>
+          <p class="eyebrow" style="margin:16px 0 8px">Tablet · mapa úseku</p>
+          <canvas class="mini" id="mini" aria-hidden="true"></canvas>
+          <div class="rdev"><div class="rtop"><span class="led" id="led"></span><span class="ch">KANÁL 3 · HLIADKA 158</span><span class="grill"></span></div><div class="radio" id="radio" aria-live="polite"></div></div>
+        </div>
+      </div>
+    </section>
+    <section id="scr-chase" hidden>
+      <div class="ptop">
+        <div><p class="eyebrow" id="ch-sub"></p><h2>Prenasledovanie s majákmi</h2></div>
+        <div class="mrow"><button class="btn ghost" id="ch-siren">Siréna: zapnutá</button><button class="btn ghost" id="ch-gfx">Grafika: 3D</button><button class="btn ghost" id="ch-quit">Vzdať</button></div>
+      </div>
+      <div class="card chase-hud">
+        <div class="ch-dist"><div class="top"><span>Odstup od páchateľa</span><b id="ch-gap">40 m</b></div><div class="dbar"><span class="zone"></span><i id="ch-bar"></i></div></div>
+        <div class="ch-n"><span>Tvoja rýchlosť</span><b id="ch-vp">0</b></div>
+        <div class="ch-n"><span>Páchateľ</span><b id="ch-vs">0</b></div>
+        <div class="ch-n"><span>Zostáva</span><b id="ch-t">75 s</b></div>
+      </div>
+      <div class="road-card">
+        <canvas id="chase3d" aria-hidden="true"></canvas>
+        <canvas id="chase" aria-label="Prenasledovanie. Meníš pruhy a vyhýbaš sa autám."></canvas>
+        <div class="road-hint" id="ch-hint">Dostaň sa tesne za páchateľa a drž sa ho. Vyhýbaj sa ostatným autám.</div>
+      </div>
+      <div class="ch-ctrl">
+        <button class="btn" id="ch-up">◀ Vľavo</button>
+        <button class="btn" id="ch-brake">Brzda</button>
+        <button class="btn" id="ch-dn">Vpravo ▶</button>
+      </div>
+      <p class="muted keys"><kbd>A</kbd><kbd>D</kbd> alebo šípky: plynulé riadenie · <kbd>Q</kbd><kbd>E</kbd> preskok o pruh · <kbd>W</kbd> plný plyn · <kbd>S</kbd> alebo medzerník: brzda · <kbd>H</kbd> siréna. Myš: drž ľavé tlačidlo nad cestou a auto pôjde za kurzorom, pravé tlačidlo brzdí.</p>
+    </section>
+    <section id="scr-stop" hidden></section>
+    <section id="scr-summary" hidden></section>
+    <section id="scr-shop" hidden></section>
+    <section id="scr-border" hidden></section>
+    <section id="scr-city" hidden></section>
+    <section id="scr-crim" hidden></section>
+    <section id="scr-disp" hidden></section>
+    <section id="scr-crowd" hidden></section>
+    <section id="scr-water" hidden></section>
+    <section id="scr-heli" hidden></section>
+    <section id="scr-acad" hidden></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+
+<script>@@js@@</script>
+
+
+<style id="h158-fix">@@css:16-opravy.css@@</style>
+
+</body></html>
