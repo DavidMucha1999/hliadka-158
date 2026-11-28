@@ -410,7 +410,7 @@ function avArc(sh,c){c.aE=c.a;if(c.park||!sh.W||!sh.W.net)return;const E=sh.W.ne
  if(!A){const s0=Math.max(0,c.t-3),s1=Math.min(e.len,c.t+3);if(s1-s0>1){const p=avLaneP(E,c.e,c.dir,s0,c),q=avLaneP(E,c.e,c.dir,s1,c);if(Math.abs(hAng(q.a-p.a))>.02)c.a=Math.atan2(q.y-p.y,q.x-p.x)}return}const ax=Math.cos(A.a),ay=Math.sin(A.a),bx=Math.cos(B.a),by=Math.sin(B.a),cr=ax*by-ay*bx;let cx=(A.x+B.x)/2,cy=(A.y+B.y)/2;
  if(Math.abs(cr)>.2){const s=((B.x-A.x)*by-(B.y-A.y)*bx)/cr;if(s>0&&s<3*R+6){cx=A.x+ax*s;cy=A.y+ay*s}}
  const v=1-u,tx=2*v*(cx-A.x)+2*u*(B.x-cx),ty=2*v*(cy-A.y)+2*u*(B.y-cy);c.x=v*v*A.x+2*u*v*cx+u*u*B.x;c.y=v*v*A.y+2*u*v*cy+u*u*B.y;if(tx*tx+ty*ty>1e-6)c.a=Math.atan2(ty,tx)}
-{const p0=hCarPos;hCarPos=function(sh,c){p0(sh,c);try{avArc(sh,c)}catch(e){}}}
+
 /* prednost v jazde: hlavna cesta, kruhovy objazd, pravidlo pravej ruky, odbocenie vlavo, vozidla s majakom */
 const AVPR={hwy:5,ring:4.5,main:4,sec:3,local:2,city:2,dirt:1};
 function avRk(e){return(AVPR[e.type]||2)+(e.fdSt==="av"?.5:0)}

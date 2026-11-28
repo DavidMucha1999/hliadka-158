@@ -20,7 +20,7 @@ function f7Render(){const el=$("#f7z"),c=S.stop;if(!el||!c)return;const L=f7Fact
 function f7Layout(){const el=$("#scr-stop");if(!el||!S.stop)return;el.classList.add("f7");el.classList.toggle("f7ns",!!S.save.f7noscene);const g=el.querySelector(".sgrid"),M=el.querySelector(".colM");if(!g||!M)return;if(!g.querySelector(".colR")){const R=document.createElement("div");R.className="colR";g.appendChild(R);const tc=$("#tools")&&$("#tools").closest(".card");[tc,el.querySelector(".f1qc"),$("#offer"),$("#results")].forEach(x=>x&&R.appendChild(x));M.insertAdjacentHTML("afterbegin",`<div class="card f7zc"><p class="eyebrow">📋 Zápisník zistení</p><ul id="f7z"></ul></div>`)}
  const h=el.querySelector(".stop-head");if(h&&!$("#f7-sc")){h.insertAdjacentHTML("beforeend",`<button class="btn ghost f7sc" id="f7-sc" title="Skryť alebo zobraziť 3D scénu">🎥 Scéna</button>`);$("#f7-sc").onclick=()=>{S.save.f7noscene=!S.save.f7noscene;persist();el.classList.toggle("f7ns",!!S.save.f7noscene);if(!S.save.f7noscene)try{sceneLoop()}catch(e){}}}
  const d=$("#docs");if(d&&!d._f7){d._f7=1;d.addEventListener("click",()=>setTimeout(f7Render,0))}f7Render()}
-{const rs0=renderStop;renderStop=function(){rs0.apply(this,arguments);try{f7Layout()}catch(e){console.warn("f7",e)}}}
+
 {const rl0=renderLog;renderLog=function(){rl0.apply(this,arguments);try{f7Render()}catch(e){}}}
 {const rr0=renderResults;renderResults=function(){rr0.apply(this,arguments);try{f7Render()}catch(e){}}}
 {const rd0=renderDocs;renderDocs=function(){rd0.apply(this,arguments);try{f7Render()}catch(e){}}}
