@@ -48,4 +48,4 @@ Rozdelenie na súbory vzniklo rozrezaním hotovej hry. Kód je historicky vrstve
 
 Vrstvy sú zapísané ako obyčajné pomenované funkcie: pôvodná verzia sa volá `meno_v1`, ďalšie vrstvy `meno_v2`, `meno_v3` … a posledná nesie pôvodné meno `meno`. Každá vrstva je v súbore tej oblasti, ktorá ju pridala (napríklad vrstvy `endShift` sú rozložené po súboroch podľa toho, čo pri uzávierke zmeny pridávajú).
 
-Zvyšných 120 vrstiev sa ešte skladá za behu prepísaním funkcie (`const x0=meno;meno=function…`). Sú to vrstvy s vlastným stavom, vrstvy vnorené v inom bloku alebo funkcie, ktoré sa používajú už počas načítania; tie sa prepisujú ručne.
+Zvyšných 76 vrstiev sa ešte skladá za behu prepísaním funkcie (`const x0=meno;meno=function…`). Sú to najmä vrstvy vo vnútri uzavretých modulov s vlastnými premennými (zvuky, počasie, posádka vrtuľníka), vrstvy s vlastným stavom a štart služby, ktorý si nesie pomocné vlastnosti na samotnej funkcii.
