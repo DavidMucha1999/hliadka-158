@@ -16,5 +16,5 @@ function f4Card(sh){const L=sh.f4,s=S.save;const score=L.reduce((a,x)=>a+x.sc,0)
  <p class="eyebrow" style="margin-top:10px">Prehľad kontrol <small class="muted">klikni na kontrolu pre detail</small></p><div class="f4l">${L.map(row).join("")}</div></div>`}
 
 {const sr0=showReading;showReading=function(c){sr0.apply(this,arguments);try{if(S.shift&&!c._f4m){c._f4m=1;const R=S.shift.f4r=S.shift.f4r||{m:0,over:0,stop:0};R.m++;if(overOf(c.mkmh,limitFor(c))>0)R.over++}}catch(e){}}}
-{const po0=pullOver;pullOver=function(c){po0.apply(this,arguments);try{if(c&&(c.stopping||c.fleeing)&&!c._f4p&&c.measured&&overOf(c.mkmh,limitFor(c))>0){c._f4p=1;const R=S.shift.f4r=S.shift.f4r||{m:0,over:0,stop:0};R.stop++}}catch(e){}}}
+function pullOver(c){pullOver_v2.apply(this,arguments);try{if(c&&(c.stopping||c.fleeing)&&!c._f4p&&c.measured&&overOf(c.mkmh,limitFor(c))>0){c._f4p=1;const R=S.shift.f4r=S.shift.f4r||{m:0,over:0,stop:0};R.stop++}}catch(e){}}
 /*</stop-f4>*/

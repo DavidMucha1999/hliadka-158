@@ -131,8 +131,8 @@ function avPerf(D){const f=avDL(D.dmF||0),r=avDL(D.dmR||0),a=avDL(D.dmA||0),b=av
 function avHud(){const cv=$("#h-cv"),sh=S.shift;if(!cv||!sh||!sh.dv)return;const P=avPerf(sh.dv);if(!(P.f||P.r||P.a||P.b))return;const g=cv.getContext("2d"),w=cv.clientWidth,h=cv.clientHeight,k=cv.width/Math.max(1,w),C=["#3d4a60","#ffcb5c","#ff5a4d"],x=16,y=h-150;g.save();g.setTransform(k,0,0,k,0,0);g.fillStyle="rgba(8,13,24,.78)";rrect(g,x,y,170,56,10);g.fill();
  const cx=x+26,cy=y+28;g.fillStyle=C[P.f];rrect(g,cx-9,cy-21,18,11,4);g.fill();g.fillStyle=C[P.r];rrect(g,cx-9,cy+10,18,11,4);g.fill();g.fillStyle=C[P.b];g.fillRect(cx-9,cy-9,8,18);g.fillStyle=C[P.a];g.fillRect(cx+1,cy-9,8,18);
  g.textAlign="left";g.textBaseline="alphabetic";g.font=`700 11px ${MONO}`;g.fillStyle=P.f>1||P.r>1||P.a>1||P.b>1?"#ff5a4d":"#ffcb5c";g.fillText("POŠKODENIE",x+50,y+21);g.fillStyle="#9fb0c8";const t=[];if(P.top<1)t.push("max −"+Math.round((1-P.top)*100)+" %");if(P.pull)t.push(P.pull>0?"ťahá vpravo":"ťahá vľavo");g.fillText(t.join(" · ")||"bez vplyvu na jazdu",x+50,y+38);g.restore()}
-{const h0=fdHud;fdHud=function(){h0.apply(this,arguments);try{avHud()}catch(e){if(!avHud.w){avHud.w=1;console.warn("avhud",e)}}}}
-{const e0=endShift;endShift=function(){let d=null;try{const sh=S.shift;if(sh&&sh.drv&&sh.dv)d=sh.dv}catch(e){}const r=e0.apply(this,arguments);try{if(d&&!d.avEnd){d.avEnd=1;const i=COPS.indexOf(copCar());if(i>=0){const f=h10Fleet(i),P=avPerf(d),n=P.f+P.r+P.a+P.b;f.wear=clamp(f.wear+.03+n*.05,0,1);f.km+=Math.round((d.odo||0)/1e3);persist();if(n)toast(`Služobné auto je poškodené – opotrebenie ${Math.round(f.wear*100)} %. Servis nájdeš vo vozovom parku.`)}}}catch(e){console.warn("avend",e)}return r}}
+function fdHud(){fdHud_v1.apply(this,arguments);try{avHud()}catch(e){if(!avHud.w){avHud.w=1;console.warn("avhud",e)}}}
+function endShift(){let d=null;try{const sh=S.shift;if(sh&&sh.drv&&sh.dv)d=sh.dv}catch(e){}const r=endShift_v13.apply(this,arguments);try{if(d&&!d.avEnd){d.avEnd=1;const i=COPS.indexOf(copCar());if(i>=0){const f=h10Fleet(i),P=avPerf(d),n=P.f+P.r+P.a+P.b;f.wear=clamp(f.wear+.03+n*.05,0,1);f.km+=Math.round((d.odo||0)/1e3);persist();if(n)toast(`Služobné auto je poškodené – opotrebenie ${Math.round(f.wear*100)} %. Servis nájdeš vo vozovom parku.`)}}}catch(e){console.warn("avend",e)}return r}
 
 /* krok 10: pohyb karoserie - naklon v zakrute, predklon pri brzdeni, natacanie prednych kolies */
 function avTiltM(M,t){const p=t[0],b=t[1];if(Math.abs(p)<.002&&Math.abs(b)<.002)return M;const c=Math.cos(p),s=Math.sin(p),cb=Math.cos(b),sb=Math.sin(b),RX=new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]),RZ=new Float32Array([cb,sb,0,0,-sb,cb,0,0,0,0,1,0,0,0,0,1]);return M4.mul(M,M4.mul(M4.tr(0,.3,0),M4.mul(RZ,M4.mul(RX,M4.tr(0,-.3,0)))))}
@@ -218,7 +218,7 @@ function avWheel(kind0){G3.avWh=G3.avWh||new Map;let m=G3.avWh.get(kind0);if(m)r
  Q=1;const s0=G.a.length/12;ring(-.36,1,.36,1,tread,0);for(const s of[-1,1]){ring(s*.36,1,s*.45,.972,tread,0);ring(s*.45,.972,s*.5,.9,wall,0);ring(s*.5,.9,s*.517,wm,wall,0);ring(s*.517,wm,s*.49,rw,wall,0)}G.smooth(s0,.9);
  for(const x of[-.2,0,.2])ring(x-.028,1.004,x+.028,1.004,tyre,0);for(const s of[-1,1])for(const a of[0,3.14]){G.quad(P(s*.52,a-.16,wm-.02),P(s*.52,a+.16,wm-.02),P(s*.513,a+.16,wm+.045),P(s*.513,a-.16,wm+.045),g3L("#34363a"),0)}
  m=g3Up(G);m.tris=G.a.length/36;G3.avWh.set(kind0,m);return m}
-{const w0=g3WheelM;g3WheelM=function(kind,cal){const kb=(kind||"5").split("~")[0];if(kind==="truck"||kind==="tractor"||kind==="moto"||G3.avWf)return w0.call(this,kb,cal);try{return avWheel(kind||"5")}catch(e){if(!avWheel.w){avWheel.w=1;console.warn("avwheel",e)}return w0.call(this,kb,cal)}}}
+function g3WheelM(kind,cal){const kb=(kind||"5").split("~")[0];if(kind==="truck"||kind==="tractor"||kind==="moto"||G3.avWf)return g3WheelM_v1.call(this,kb,cal);try{return avWheel(kind||"5")}catch(e){if(!avWheel.w){avWheel.w=1;console.warn("avwheel",e)}return g3WheelM_v1.call(this,kb,cal)}}
 
 /* krok 17: skla a interier - opierky hlavy, zadne sedadla, stredova konzola, pristroje, displej, vnutorne zrkadlo, lem celneho skla, vyhrievanie zadneho skla */
 function avSy(A,N0,gk,x,z){let best=null;for(let i=0;i+36<=N0;i+=36){if(A[i+9]!==3||A[i+6]!==gk[0]||A[i+7]!==gk[1])continue;const x0=A[i],z0=A[i+2],x1=A[i+12],z1=A[i+14],x2=A[i+24],z2=A[i+26],d=(z1-z2)*(x0-x2)+(x2-x1)*(z0-z2);if(Math.abs(d)<1e-9)continue;const u=((z1-z2)*(x-x2)+(x2-x1)*(z-z2))/d,v=((z2-z0)*(x-x2)+(x0-x2)*(z-z2))/d,w=1-u-v;if(u<-.001||v<-.001||w<-.001)continue;const y=u*A[i+1]+v*A[i+13]+w*A[i+25];if(best==null||y>best)best=y}return best}
@@ -388,7 +388,7 @@ function avLampShape(G,F,HL,rear){const sh=rear?(HL==="round"?null:[.36,0,0,0]):
 
 /* krok 26: v jazde sa nekreslia auta za kamerou a velmi vzdialene; tien pokryva mensie okolie, takze je jemnejsi */
 function avCull(sh,C,list){if(!sh.drv||!C||!C.eye||!C.tgt)return;const ex=C.eye[0],ez=C.eye[2],fx=C.tgt[0]-ex,fz=C.tgt[2]-ez,fl=Math.hypot(fx,fz)||1;for(let i=list.length-1;i>=0;i--){const v=list[i],dx=v.x-ex,dz=-v.d-ez,al=(dx*fx+dz*fz)/fl;if(al<-45||dx*dx+dz*dz>302500||v.pk&&(dx*dx+dz*dz>19600||al<-12))list.splice(i,1)}}
-{const r1=g3Render;g3Render=function(R){try{if(R&&R.custom&&R.shr>70&&S.shift&&S.shift.drv)R.shr=70}catch(e){}return r1.apply(this,arguments)}}
+function g3Render(R){try{if(R&&R.custom&&R.shr>70&&S.shift&&S.shift.drv)R.shr=70}catch(e){}return g3Render_v11.apply(this,arguments)}
 
 /* krok 27: svet je rozdeleny na dlazdice 400 m. V jazde sa do tienovej mapy kreslia len dlazdice blizko auta
    (tien pokryva 70 m, predtym sa kreslilo vsetko do 1 km) a na obrazovku len dlazdice v zabere kamery. */

@@ -44,4 +44,8 @@ Celý skript je jedna uzavretá funkcia, časti na seba nadväzujú a nedajú sa
 
 ## Stav kódu
 
-Rozdelenie na súbory vzniklo rozrezaním hotovej hry, správanie hry sa ním nezmenilo. Kód je historicky vrstvený: mnohé funkcie sú v neskorších súboroch prekryté novšou verziou, ktorá volá tú pôvodnú. Zlučovanie týchto vrstiev a odstraňovanie nepoužívaného kódu prebieha postupne.
+Rozdelenie na súbory vzniklo rozrezaním hotovej hry. Kód je historicky vrstvený: mnohé funkcie boli neskôr rozšírené ďalšou vrstvou, ktorá volá tú predchádzajúcu.
+
+Vrstvy sú zapísané ako obyčajné pomenované funkcie: pôvodná verzia sa volá `meno_v1`, ďalšie vrstvy `meno_v2`, `meno_v3` … a posledná nesie pôvodné meno `meno`. Každá vrstva je v súbore tej oblasti, ktorá ju pridala (napríklad vrstvy `endShift` sú rozložené po súboroch podľa toho, čo pri uzávierke zmeny pridávajú).
+
+Malá časť vrstiev (120) sa ešte skladá za behu prepísaním funkcie (`const x0=meno;meno=function…`). Sú to vrstvy s vlastným stavom, vrstvy vnorené v inom bloku alebo funkcie, ktoré sa používajú už počas načítania; tie sa prepisujú ručne.

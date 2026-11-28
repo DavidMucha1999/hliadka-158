@@ -2,7 +2,7 @@
 const F5PAL={sk:["#f1c9a5","#e8b48e","#d9a67e","#c68a5e","#8d5a3b"],sh:["#7a2f3a","#2f5a7a","#3c6b3a","#b88a2e","#5a4a7a","#d8d8d0","#22262c"],hr:["#2a2018","#5a3a22","#b8925a","#1a1a1a","#8a8a88","#7a3a1e"]};
 let f5S=false;
 {const d0=s3Draw;s3Draw=function(){f5S=true;try{return d0.apply(this,arguments)}finally{f5S=false}}}
-{const r0=g3Render;g3Render=function(R){if(f5S&&S.stop&&R&&R.vehicles){try{f5Add(R)}catch(e){console.warn("f5",e)}}return r0.apply(this,arguments)}}
+function g3Render_v9(R){if(f5S&&S.stop&&R&&R.vehicles){try{f5Add(R)}catch(e){console.warn("f5",e)}}return g3Render_v8.apply(this,arguments)}
 function f5Mesh(id,f){G3.f5m=G3.f5m||{};if(!G3.f5m[id]){const G=new Geo;f(G);G3.f5m[id]=g3Up(G)}return G3.f5m[id]}
 function f5Add(R){const c=S.stop,car=c.car;if(!car)return;const F=c.f1||{},A=c.anim,now=performance.now(),sp=car.spec,cop=copCar(),cs=SPECS[cop.type],carZ=-3,copZ=carZ+sp.len/2+3.2+cs.len/2,hw=(sp.truck||sp.bus?1.27:1)+.5,doorX=6.05-hw-.1,doorZ=carZ-sp.len*.12,copDoorX=6.05-1.5,V=R.vehicles[1],arrest=A&&A.k==="arrest";
  /* spolujazdec */

@@ -1,6 +1,6 @@
 /*<stop-f7>*//* Prehladnost kontroly: rozlozenie v 3 stlpcoch, zapisnik zisteni, dokazy a navrhy opatreni v zazname */
 function f7ObsG(t){return/mobil|telef/i.test(t)?"jazda":/pás|pripút/i.test(t)?"bezp":/nesviet|svetl/i.test(t)?"jazda":/prilb|sedačk|dieť/i.test(t)?"bezp":/preťaž/i.test(t)?"tech":/alkohol|kľučk|potáca|sklenen|zahmlen|plechovk|druhú výzvu|zreničk|nezreteľn/i.test(t)?"alko":/vyhodil|priekop|nápadne nízko|zakrýva|škrabance|Kryt motora|stuhne/i.test(t)?"contra":""}
-function f7Facts(c){const L=[],F=c.f1||{},T=TODAY,add=(k,t,g)=>L.push({k,t,g:g||""});
+function f7Facts_v1(c){const L=[],F=c.f1||{},T=TODAY,add=(k,t,g)=>L.push({k,t,g:g||""});
  if(c.speed&&c.speed.o>0)add("bad",`Radar: ${c.speed.m} ${U()}, po tolerancii o ${c.speed.o} ${U()} nad limit`,"speed");
  const O=c.car&&c.car.f2obs;if(O&&O.length)add("obs","Pri prejazde: "+O.join(", "),f7ObsG(O.join(" ")));
  for(const l of c.log)if(l.w==="nt"&&!/^Pri prejazde/.test(l.t)&&F1NOTE.test(l.t))add("obs",l.t,f7ObsG(l.t));
@@ -16,18 +16,18 @@ function f7Facts(c){const L=[],F=c.f1||{},T=TODAY,add=(k,t,g)=>L.push({k,t,g:g||
  if(c.bribeState==="refused")add("bad","Pokus o podplatenie","bribe");
  if(c.viol.some(v=>v.id==="gas"))add("obs","Auto zodpovedá popisu z vysielačky (čerpacia stanica)","gas");
  return L}
-function f7Render(){const el=$("#f7z"),c=S.stop;if(!el||!c)return;const L=f7Facts(c),IC={bad:"⚠",ok:"✔",obs:"👁",flag:"⚑"};const h=L.length?L.map(x=>`<li class="${x.k}"><i>${IC[x.k]}</i><span>${esc(x.t)}</span></li>`).join(""):'<li class="e"><span>Zatiaľ nič. Začni dokladmi (1) a otázkami (A – H). Všetko, čo zistíš, sa zapíše sem.</span></li>';if(el.innerHTML!==h)el.innerHTML=h}
+function f7Render_v1(){const el=$("#f7z"),c=S.stop;if(!el||!c)return;const L=f7Facts(c),IC={bad:"⚠",ok:"✔",obs:"👁",flag:"⚑"};const h=L.length?L.map(x=>`<li class="${x.k}"><i>${IC[x.k]}</i><span>${esc(x.t)}</span></li>`).join(""):'<li class="e"><span>Zatiaľ nič. Začni dokladmi (1) a otázkami (A – H). Všetko, čo zistíš, sa zapíše sem.</span></li>';if(el.innerHTML!==h)el.innerHTML=h}
 function f7Layout(){const el=$("#scr-stop");if(!el||!S.stop)return;el.classList.add("f7");el.classList.toggle("f7ns",!!S.save.f7noscene);const g=el.querySelector(".sgrid"),M=el.querySelector(".colM");if(!g||!M)return;if(!g.querySelector(".colR")){const R=document.createElement("div");R.className="colR";g.appendChild(R);const tc=$("#tools")&&$("#tools").closest(".card");[tc,el.querySelector(".f1qc"),$("#offer"),$("#results")].forEach(x=>x&&R.appendChild(x));M.insertAdjacentHTML("afterbegin",`<div class="card f7zc"><p class="eyebrow">📋 Zápisník zistení</p><ul id="f7z"></ul></div>`)}
  const h=el.querySelector(".stop-head");if(h&&!$("#f7-sc")){h.insertAdjacentHTML("beforeend",`<button class="btn ghost f7sc" id="f7-sc" title="Skryť alebo zobraziť 3D scénu">🎥 Scéna</button>`);$("#f7-sc").onclick=()=>{S.save.f7noscene=!S.save.f7noscene;persist();el.classList.toggle("f7ns",!!S.save.f7noscene);if(!S.save.f7noscene)try{sceneLoop()}catch(e){}}}
  const d=$("#docs");if(d&&!d._f7){d._f7=1;d.addEventListener("click",()=>setTimeout(f7Render,0))}f7Render()}
 
 {const rl0=renderLog;renderLog=function(){rl0.apply(this,arguments);try{f7Render()}catch(e){}}}
-{const rr0=renderResults;renderResults=function(){rr0.apply(this,arguments);try{f7Render()}catch(e){}}}
-{const rd0=renderDocs;renderDocs=function(){rd0.apply(this,arguments);try{f7Render()}catch(e){}}}
-{const cl0=f1Cl;f1Cl=function(){cl0.apply(this,arguments);try{f7Render()}catch(e){}}}
+function renderResults(){renderResults_v2.apply(this,arguments);try{f7Render()}catch(e){}}
+function renderDocs_v3(){renderDocs_v2.apply(this,arguments);try{f7Render()}catch(e){}}
+function f1Cl(){f1Cl_v1.apply(this,arguments);try{f7Render()}catch(e){}}
 function f7Sug(id,c,Fa){const t=Fa.filter(f=>f.g===id&&f.k==="bad").map(f=>f.t).join(" ");switch(id){case"alko":return c.used.dych&&c.alc>=1||c.f1&&c.f1.refused&&c.alc>=1?["vp","stop","arrest"]:["vp","stop"];case"dvod":return/vodičsk/i.test(t)?["stop"]:[];case"dauto":return/PZP/.test(t)?["stop"]:[];case"tech":return["stop"];case"fals":return/EČV/.test(t)?["arrest","tow"]:["arrest"];case"hlad":return/odcudzené/.test(t)?["arrest","tow"]:["arrest"];case"assault":case"bribe":return["arrest"]}return[]}
-{const p0=f1Prot;f1Prot=function(){p0.apply(this,arguments);try{const c=S.stop,box=$("#mbox .f1prot");if(!c||!box||box._f7||typeof f8Lvl==="function"&&f8Lvl()==="hard")return;box._f7=1;const Fa=f7Facts(c),ev={};for(const f of Fa){if(!f.g)continue;const e=ev[f.g]||(ev[f.g]={bad:[],obs:[]});(f.k==="bad"?e.bad:e.obs).push(f.t)}
+function f1Prot(){f1Prot_v1.apply(this,arguments);try{const c=S.stop,box=$("#mbox .f1prot");if(!c||!box||box._f7||typeof f8Lvl==="function"&&f8Lvl()==="hard")return;box._f7=1;const Fa=f7Facts(c),ev={};for(const f of Fa){if(!f.g)continue;const e=ev[f.g]||(ev[f.g]={bad:[],obs:[]});(f.k==="bad"?e.bad:e.obs).push(f.t)}
  box.querySelectorAll("[data-v]").forEach(i=>{const e=ev[i.dataset.v];if(!e)return;const lab=i.closest("label");lab.classList.add(e.bad.length?"f7ev":"f7ob");lab.querySelector("span").insertAdjacentHTML("beforeend",`<small class="f7b">${e.bad.length?"🧾 dôkaz: "+esc(e.bad[0]):"👁 postreh: "+esc(e.obs[0])}</small>`)});
  const ms=box.querySelector(".f1ms");if(ms)ms.insertAdjacentHTML("beforeend",'<p class="f7sug">Opatrenia sa navrhnú podľa zaškrtnutých priestupkov a zistení. Môžeš ich zmeniť.</p>');
- box.querySelectorAll("[data-v]").forEach(i=>i.addEventListener("change",()=>{if(!i.checked)return;for(const m of f7Sug(i.dataset.v,c,Fa)){const x=box.querySelector(`[data-m="${m}"]`);if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event("change"));x.closest("label").classList.add("f7sg")}}}))}catch(e){console.warn("f7p",e)}}}
+ box.querySelectorAll("[data-v]").forEach(i=>i.addEventListener("change",()=>{if(!i.checked)return;for(const m of f7Sug(i.dataset.v,c,Fa)){const x=box.querySelector(`[data-m="${m}"]`);if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event("change"));x.closest("label").classList.add("f7sg")}}}))}catch(e){console.warn("f7p",e)}}
 /*</stop-f7>*/
