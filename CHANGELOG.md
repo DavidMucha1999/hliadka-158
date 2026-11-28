@@ -10,6 +10,15 @@ Najnovšie zmeny sú hore.
 - **Svetelný pás vzadu:** policajné autá a civilné autá so štýlom svetiel „pás“ majú medzi zadnými svetlami súvislý červený svetelný pás cez celú šírku namiesto tenkej čiary.
 - **Nové tvary aj pre zvyšné autá:** malé mestské auto, MPV, SUV kupé, veľké kombi, superauto, kabriolet a pickup dostali oblé rohy, klenutú strechu a kapotu, vyklenuté boky, nižší postoj a širšie kolesá. Týka sa to aj dvoch najvyšších policajných áut.
 - **Odmena podľa odpracovanej zmeny:** základná mzda a reputačný bonus za vybavenie, dom a auto sa krátia podľa toho, akú časť zmeny si odslúžil. Prázdna zmena ukončená hneď po štarte už nedá nič, polovičná polovicu, celá plnú odmenu. V hlásení o službe je pri mzde uvedený odpracovaný podiel.
+- **Opravy pravidiel v režimoch:**
+  - Hraničná polícia: kombinácia „bez víza“ a ďalšieho vízového problému už nezhodí hru; preťažený kamión sa dá pokutovať aj na vnútornej hranici; cestujúci bez priestupku už neukáže menej peňazí, než pravidlo vyžaduje.
+  - Mestská polícia: zadržanie sa počíta len pri správnom privolaní polície; pravidlo zásobovania uvádza dodací list, ktorý hra vyžaduje.
+  - Kriminálka: upokojenie podozrivého už neprezradí vinníka a čas výsluchu sa počíta do času prípadu; miestnosť výsluchu ukazuje naposledy vypočúvaného.
+  - Operačné stredisko: udalosť, ku ktorej nikto neprišiel, po vypršaní zmizne z fronty.
+  - Výjazdová jednotka: predčasné ukončenie akcie prejde záverečným hodnotením.
+  - Vodná polícia: plavidlo bez preukazu je vždy priestupok; misia „kontrola“ už nepridá priestupok, ktorý sa nedá zistiť.
+  - Akadémia: strelnica má vždy 17 ozbrojených terčov z 24, takže sa dá splniť; neúspešný pokus nedáva skúsenosti.
+  - Týždenné hodnotenie veliteľa nepočíta zmenu ukončenú pred štvrtinou.
 - **Prestavba zdrojov (krok 1):** hra sa už neskladá zo zálohy a záplatových skriptov, ale zo zdrojových súborov v `zdroje/src/` (šablóna, 16 štýlov, 47 častí skriptu). Repozitár sa tým dá zostaviť sám. Hra samotná sa nezmenila.
 - **Prestavba zdrojov (krok 2):** odstránený nepoužívaný kód – načítanie a kreslenie vložených modelov áut (22 kB), rozbaľovanie ich dát pri štarte, starý vzdialený model auta, jedna nepoužitá funkcia a 14 ladiacich prepínačov. Hra je o 26 kB menšia, správanie sa nezmenilo.
 - **Prestavba zdrojov (krok 3, prvá časť):** 45 z 355 prekrytí funkcií je zlúčených do pôvodných funkcií, takže ich logika je na jednom mieste. Zlúčené sú len tvary, pri ktorých sa správanie nemôže zmeniť. Hra sa správa rovnako.
