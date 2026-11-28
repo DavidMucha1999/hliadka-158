@@ -19,6 +19,12 @@ Najnovšie zmeny sú hore.
   - Vodná polícia: plavidlo bez preukazu je vždy priestupok; misia „kontrola“ už nepridá priestupok, ktorý sa nedá zistiť.
   - Akadémia: strelnica má vždy 17 ozbrojených terčov z 24, takže sa dá splniť; neúspešný pokus nedáva skúsenosti.
   - Týždenné hodnotenie veliteľa nepočíta zmenu ukončenú pred štvrtinou.
+- **Ďalšie opravy pravidiel:**
+  - Operačné stredisko: rada o priorite zodpovedá tomu, ako sa priorita hodnotí (zranení, zbraň, požiar = P1); udalosť bez jednotky vyprší podľa priority, ktorú si zadal.
+  - Kriminálka: prípad začatý tesne pred koncom zmeny má čas najviac do konca zmeny.
+  - Akadémia: opakovanie testu dáva skúsenosti len pri zlepšení osobného rekordu.
+  - Hraničná polícia: výsledky lustrácie sa pri prekreslení nemenia; za každého neodhaleného cestujúceho v autobuse sa kráti odmena aj reputácia.
+  - Vodná polícia: plavidlo pustené po kontrole pokračuje v plavbe; nočná misia nevyberie veľkú loď a dychová skúška na veľkej lodi nespadne.
 - **Prestavba zdrojov (krok 1):** hra sa už neskladá zo zálohy a záplatových skriptov, ale zo zdrojových súborov v `zdroje/src/` (šablóna, 16 štýlov, 47 častí skriptu). Repozitár sa tým dá zostaviť sám. Hra samotná sa nezmenila.
 - **Prestavba zdrojov (krok 2):** odstránený nepoužívaný kód – načítanie a kreslenie vložených modelov áut (22 kB), rozbaľovanie ich dát pri štarte, starý vzdialený model auta, jedna nepoužitá funkcia a 14 ladiacich prepínačov. Hra je o 26 kB menšia, správanie sa nezmenilo.
 - **Prestavba zdrojov (krok 3, prvá časť):** 45 z 355 prekrytí funkcií je zlúčených do pôvodných funkcií, takže ich logika je na jednom mieste. Zlúčené sú len tvary, pri ktorých sa správanie nemôže zmeniť. Hra sa správa rovnako.
