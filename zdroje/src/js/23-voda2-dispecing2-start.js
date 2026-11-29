@@ -561,7 +561,8 @@ function hUpdate(dt){
     const sh=S.shift,M=sh&&sh.mis;
     if(S.screen==="heli"&&sh&&sh.heli){
       if(M&&M._footT>0){
-        M._footT-=dt;
+        /* pôvodný režim: záchranári postupujú, len kým posádka drží osobu v zábere (režim posádky si čas vracia sám) */
+        if((window.__hxOn&&__hxOn())||M.inV!==false)M._footT-=dt;
         if(M._footT<=0){M._footT=0;M._footGo=0;hWin("Záchranári došli pešo a osobu našli. Trvalo to dlhšie než s navijakom.")}
       }
       h158Ui();

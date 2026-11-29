@@ -29,6 +29,8 @@ Najnovšie zmeny sú hore.
   - vrtuľník: brífing v režime posádky neuvádza časový limit, ktorý neplatí; úvod správne uvádza čakanie výziev (4, 6 a 8 minút); záchrana osoby alebo člna sa nepočíta ako zadržanie; úloha v spoločnej akcii a prijaté hlásenie vyžadujú aspoň jednu úspešnú misiu; výzva s prioritou 1, ktorá vyprší počas misie, neuberá reputáciu; po prevzatí naliehavého prípadu sa nová výzva hneď otvorí;
   - hliadka za volantom: vozidlo, ktoré pri úteku opustí okres, sa počíta ako stratené (−3 reputácie); bežné autá už nejazdia tesne nad limit; siréna sa na konci služby vypne.
 
+- **Drobnosti:** druhé únikové auto vo vrtuľníku prestane utekať, keď sa misia skončí; pešia záchrana v pôvodnom režime vrtuľníka postupuje, len kým posádka drží osobu v zábere; stratený pirát ciest sa vo vyhodnotení hliadky za volantom počíta raz, nie dvakrát.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
