@@ -49,6 +49,8 @@ Najnovšie zmeny sú hore.
 
 - **Detaily karosérie:** spätné zrkadlá majú tvar krytu vo farbe auta s čiernym spodkom, sklom a smerovkou na prednej hrane (predtým čierny kosoštvorec). Kľučky sú len jedny a sedia v lôžku, škáry dverí sú súvislé, pod bočnými oknami je lišta (pri drahších autách chrómová), bočná smerovka na blatníku je úzka šošovka. Kombi, SUV a MPV majú strešné lyžiny a autá so šikmým zadným sklom zadný stierač.
 
+- **Svetlá vozidiel:** svetlomety majú chrómovú odrazovú plochu, projektory s tmavou šošovkou a svietiacim jadrom, oranžovú smerovku na vonkajšom konci a číre krycie sklo (predtým sivý panel s matnými krúžkami). Okrúhle svetlomety dostali šošovku a jadro. Pri brzdení svieti tretie brzdové svetlo na zadnej hrane strechy. Brzdové svetlo a nočná žiara zadných svetiel sedia vo výške skutočných lámp, predtým boli na niektorých autách vyššie.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
