@@ -39,6 +39,8 @@ Najnovšie zmeny sú hore.
 - **Nové sirény a klaksón:** siréna má plnší zvuk s ozvenou a tri tóny – európsky dvojtón, dlhé kvílenie a rýchle kvílenie. V hliadke za volantom sa prepínajú klávesom J, klaksón je na H (pri zapnutých majákoch hlboká vzduchová húkačka). Nová siréna znie aj pri naháňačke v klasickej hliadke a na vode.
 - **Oprava klávesov v hliadke za volantom:** X (majáky) a L (vzor majákov) zachytávalo ovládanie vrtuľníka – X prepínalo nočné videnie. Teraz patria autu.
 
+- **Zvuky cesty a prostredia (hliadka za volantom):** hukot pneumatík rastie s rýchlosťou a mení sa na poľnej ceste, pri vyššej rýchlosti pribúda vietor s poryvmi, pri prudkom brzdení, ručnej brzde a v ostrej zákrute pneumatiky súvisle kvília. V meste je počuť tichý ruch, mimo mesta cez deň vtáky a v noci cvrčky. Ozvena sirény je v meste výrazná a na otvorenej ceste slabá.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.

@@ -205,6 +205,28 @@ function fdEngWave(a,P){const N=72,re=new Float32Array(N+1),im=new Float32Array(
   if(P.bu){if(k*2===P.c||k*4===P.c)A+=P.bu*.9;if(k<P.c)A+=P.bu*.18}if(P.di&&k>P.c*2)A+=.1*P.di/(1+k/40);
   const ph=rn()*6.2832;re[k]=A*Math.cos(ph);im[k]=A*Math.sin(ph)}
  return a.createPeriodicWave(re,im)}
+/* ── Zvuky cesty a prostredia ── */
+/* krátky tón s posunom výšky: vtáky a cvrčky */
+function fdChirp(a,f0,f1,d,vol,when){try{const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.2);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+/* pásma zo spoločného šumu: rf/rg hukot pneumatík, hf/hg sykot mokrej cesty, wf/wg vietor, sf/sg kvílenie pneumatík, nf/ng dážď, cf/cg ruch mesta */
+function fdAmbBuild(a,ns,m){const mk=(type,f,q)=>{const fl=a.createBiquadFilter(),g=a.createGain();fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;ns.connect(fl);fl.connect(g);g.connect(m);return[fl,g]},A={};[A.rf,A.rg]=mk("lowpass",320,.5);[A.hf,A.hg]=mk("highpass",3000,.5);[A.wf,A.wg]=mk("bandpass",600,.5);[A.sf,A.sg]=mk("bandpass",1200,9);[A.nf,A.ng]=mk("bandpass",2400,.4);[A.cf,A.cg]=mk("lowpass",220,.5);return A}
+function fdAmb(a,A,dt,skid){const sh=S.shift,D=sh.dv,hp=sh.hp,v=Math.abs(D.v),t=a.currentTime,W=sh.wx,rain=W==="rain"?1:0,snow=W==="snow",E=sh.W.net.E,ed=D.rq&&E[D.rq.ei],dirt=D.off||!!(ed&&ed.type==="dirt"),sv=clamp(v/40,0,1.3),night=(G3.N||0)>.5,quiet=clamp(1-v/22,.12,1);
+ if(FDS.urbT==null||(FDS.urbT-=dt)<=0){FDS.urbT=.5;FDS.urb=fdUrban(hp.x,hp.y)}const urb=FDS.urb||0;
+ A.rf.frequency.setTargetAtTime((dirt?240:320)+v*(snow?7:14),t,.1);A.rg.gain.setTargetAtTime(Math.pow(sv,1.3)*(dirt?.26:.15)*(snow?.7:1),t,.1);
+ A.hg.gain.setTargetAtTime(rain?sv*.012*rain:0,t,.15);
+ A.wf.frequency.setTargetAtTime(450+v*18,t,.1);A.wg.gain.setTargetAtTime(Math.pow(clamp(v/50,0,1.4),2)*.08*(1+.18*Math.sin(t*.9)+.1*Math.sin(t*2.3)),t,.1);
+ A.sf.frequency.setTargetAtTime(1000+v*12+60*Math.sin(t*19),t,.03);A.sg.gain.setTargetAtTime(skid&&!dirt?(rain?.22:.4):0,t,.05);
+ A.ng.gain.setTargetAtTime(rain?.04*rain*(1+sv*.3):0,t,.3);A.cg.gain.setTargetAtTime((urb===2?.09:urb===1?.04:0)*quiet,t,.4);
+ /* ozvena sirény: v meste výrazná, na otvorenej ceste slabá */
+ if(SN&&SN.wet)try{SN.wet.gain.setTargetAtTime(urb===2?.42:urb===1?.28:.12,t,.3)}catch(e){}
+ /* stierače */
+ if(rain){FDS.wpT=(FDS.wpT||0)-dt;if(FDS.wpT<=0){FDS.wpT=rain>1?.75:1.15;try{SFX.noise(.1,.16,260,.7,0,"lowpass");SFX.noise(.1,.13,230,.7,FDS.wpT*.5,"lowpass")}catch(e){}}}
+ /* občasný vzdialený hrom počas dažďa */
+ if(rain){if(FDS.thT==null)FDS.thT=15+Math.random()*30;FDS.thT-=dt;if(FDS.thT<=0){FDS.thT=35+Math.random()*60;const far=Math.random();try{SFX.noise(2.4+far,.6-.25*far,100,.5,0,"lowpass")}catch(e){}}}
+ /* vtáky cez deň a cvrčky v noci – len mimo mesta, za sucha a pri pomalej jazde */
+ if(urb<2&&!rain&&!snow&&v<16){FDS.bdT=(FDS.bdT==null?2:FDS.bdT)-dt;if(FDS.bdT<=0){const q=quiet*(urb?.6:1);
+   if(night){FDS.bdT=.55+Math.random()*.5;const f=4100+Math.random()*500;for(let i=0;i<3;i++)fdChirp(a,f,f*.99,.03,.006*q,i*.045)}
+   else{FDS.bdT=1.5+Math.random()*4.5;const k=1+Math.floor(Math.random()*4),f=2600+Math.random()*2200,up=Math.random()<.5;for(let i=0;i<k;i++)fdChirp(a,f*(up?.85:1.15),f*(up?1.2:.8),.07+Math.random()*.06,.009*q,i*(.11+Math.random()*.05))}}}}
 const FDS={g:null,t:0,sk:0,wd:0,N:null};
 function fdSndStop(){if(FDS.hn){FDS.hn=0;hornStop()}if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
 function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.destination);const w=fdEngWave(a,P),stop=[];
@@ -215,7 +237,7 @@ function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.desti
  /* šum nasávania a výfuku */
  const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
  const ns=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();ns.buffer=nb;ns.loop=true;bp.type="bandpass";bp.frequency.value=300;bp.Q.value=.8;ng.gain.value=0;ns.connect(bp);bp.connect(ng);ng.connect(m);stop.push(ns);
- const N={m,o,o2,lp,eg,bp,ng,stop};
+ const N={m,o,o2,lp,eg,bp,ng,stop};N.a=fdAmbBuild(a,ns,m);
  if(P.tu){const to=a.createOscillator(),tg=a.createGain();to.type="sine";to.frequency.value=1800;tg.gain.value=0;to.connect(tg);tg.connect(m);stop.push(to);N.to=to;N.tg=tg}
  /* diesel: klepot v rytme zážihov */
  if(P.di){const hp=a.createBiquadFilter(),cg=a.createGain(),fo=a.createOscillator(),fg=a.createGain();hp.type="highpass";hp.frequency.value=2100;cg.gain.value=0;fo.type="square";fo.frequency.value=P.i/120*P.c;fg.gain.value=0;ns.connect(hp);hp.connect(cg);cg.connect(m);fo.connect(fg);fg.connect(cg.gain);stop.push(fo);N.cg=cg;N.fo=fo;N.fg=fg}
@@ -242,7 +264,9 @@ function fdSnd(dt){{const hk=!!KEYS.h&&!modalOpen();if(hk&&!FDS.hn){FDS.hn=1;hor
  /* praskanie výfuku po ubratí plynu vo vysokých otáčkach */
  if(P.po&&FDS.thr0&&!thr&&rn>.55){const k=2+Math.floor(Math.random()*4*P.po);for(let i=0;i<k;i++)try{SFX.noise(.035,.045*P.po,160+Math.random()*260,1.4,.08+Math.random()*.6,"bandpass")}catch(e){}}
  FDS.thr0=thr;N.m.gain.setTargetAtTime(P.vo,t,.08);
- FDS.sk-=dt;const skid=(KEYS[" "]&&v>7)||(Math.abs(D.st)>.85&&v>24),grav=D.off&&v>5;if((skid||grav)&&FDS.sk<=0){FDS.sk=skid?.16:.22;try{SFX.noise(skid?.2:.24,skid?.035:.02,skid?1700:420,skid?2.5:.7,0,"bandpass")}catch(e){}}
+ /* kvílenie pneumatík je súvislé (fdAmb), štrk mimo cesty ostáva v krátkych dávkach */
+ FDS.sk-=dt;const skid=(KEYS[" "]&&v>7)||(Math.abs(D.st)>.85&&v>24)||((KEYS.s||KEYS.arrowdown)&&D.v>22),grav=D.off&&v>5;if(grav&&FDS.sk<=0){FDS.sk=.22;try{SFX.noise(.24,.02,420,.7,0,"bandpass")}catch(e){}}
+ try{fdAmb(a,N.a,dt,skid)}catch(e){if(!fdAmb.w){fdAmb.w=1;console.warn("fdamb",e)}}
  if(!FDS.wd)FDS.wd=setInterval(()=>{if(FDS.g&&(performance.now()-FDS.t>350||!fdOn()||S.screen!=="heli"))fdSndStop()},250)}
 function fdStep6(dt){{fdPeds(dt);fdTl();fdSnd(dt)}{try{fdOffStep(dt)}catch(e){if(!fdOffStep.w){fdOffStep.w=1;console.warn("fdoff",e)}}}}
 function fdHud6(g,w,h){const sh=S.shift,D=sh.dv,L=D.tl;if(!L)return;const x=200,y=h-86,C={r:"#ff4b4b",a:"#ffb21f",g:"#3ccb8c"};g.save();g.fillStyle="rgba(8,13,24,.82)";rrect(g,x,y,150,70,10);g.fill();g.fillStyle="#0a0f1a";rrect(g,x+10,y+8,22,54,6);g.fill();["r","a","g"].forEach((k,i)=>{g.fillStyle=L.st===k?C[k]:"rgba(255,255,255,.12)";g.beginPath();g.arc(x+21,y+18+i*17,6.5,0,7);g.fill()});g.textAlign="left";g.textBaseline="middle";g.font=`700 13px ${MONO}`;g.fillStyle="#fff";g.fillText(`semafor ${Math.round(L.rem)} m`,x+42,y+24);g.font=`600 11px ${MONO}`;g.fillStyle=L.st==="r"?(D.siren?"#ffcb5c":"#ff8a7a"):L.st==="a"?"#ffcb5c":"#7ff0bd";g.fillText(L.st==="r"?(D.siren?"majáky: opatrne":"červená – stoj"):L.st==="a"?"oranžová":"zelená – voľno",x+42,y+44);g.restore()}
