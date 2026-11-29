@@ -69,10 +69,10 @@ function avDecor(r,sp,o){const mk=o.mk||"",G=r.geo,L=sp.len,Z=x=>L/2-x;if(!G||!s
 /* krok 3 grafiky: detaily karoserie, nova motorka, vlastna karoseria sportoveho kombi */
 SPECS.combis={len:4.99,h:1.42,body:[[0,.36,.06],[0,.94,.08],[.12,1.22,.14],[.6,1.4,.3],[3.15,1.42,.45],[3.92,.96,.3],[4.72,.82,.3],[4.99,.6,.14],[4.97,.34,.05]],win:[[.42,.99],[.72,1.33,.1],[3.08,1.34,.12],[3.72,.99]],pil:[1.35,2.4],wh:[1.02,4.02],r:.36,top:280,fy:.78,ty:1};
 {const k=COPS.find(c=>c.name==="Aurex Víchor Kombi");if(k)k.type="combis"}
-function avBody(r,sp,o){const G=r.geo,W=sp.win,w0=r.wheels&&r.wheels[0];if(!G||!W||!w0||!sp.body||sp.truck||sp.bus||sp.moto||sp.tractor)return;const L=sp.len,Z=x=>L/2-x,hw=Math.abs(w0.lat)+.13,mk=o.mk||"",col=g3L(o.color||"#9aa3ad"),dark=PCOL.plast,chrome=PCOL.chrome,belt=W[3][1],xa=W[3][0],lux=/Aurex|Bavaro|Mervana|Lumeo|Nordvik|Pfalzer|Voltara|Varzetti|Moorland/.test(mk),sport=!!(sp.cal||o.cal)||/GT|RS|Inovec|Sokol|Strela|Orol|Dravec|Zenit|Šíp|Čepeľ|Orkán|Víchor|Kuna/.test(mk)||sp===SPECS.coupe||sp===SPECS.super,ev=/Voltara|Vres/.test(mk),two=sp===SPECS.coupe||sp===SPECS.super||sp===SPECS.van||sp===SPECS.pickup,
-  bx=(s,l0,l1,y0,y1,xA,xB,c,m)=>G.box(Math.min(s*l0,s*l1),Math.max(s*l0,s*l1),y0,y1,Z(xB),Z(xA),c,m),hc=lux?chrome:g3Mix(col,[0,0,0],.4),p0=sp.pil&&sp.pil.length?sp.pil[sp.pil.length-1]:W[0][0]-.05;
+function avBody(r,sp,o){const G=r.geo,W=sp.win,w0=r.wheels&&r.wheels[0];if(!G||!W||!w0||!sp.body||sp.truck||sp.bus||sp.moto||sp.tractor)return;const L=sp.len,Z=x=>L/2-x,hw=Math.abs(w0.lat)+.13,dark=PCOL.plast,belt=W[3][1],xa=W[3][0],
+  bx=(s,l0,l1,y0,y1,xA,xB,c,m)=>G.box(Math.min(s*l0,s*l1),Math.max(s*l0,s*l1),y0,y1,Z(xB),Z(xA),c,m);
+ /* kľučky dverí kreslí karoséria (g3CarGeo) priamo v ich lôžku – druhá sada tu bola navyše */
  for(const s of[-1,1]){
-  bx(s,hw-.05,hw+.022,belt-.075,belt-.04,p0+.08,p0+.28,hc,lux?9:1);if(!two&&sp.pil&&sp.pil.length&&W[0][0]+.8<sp.pil[0])bx(s,hw-.05,hw+.022,belt-.075,belt-.04,W[0][0]+.38,W[0][0]+.58,hc,lux?9:1);
   bx(s,.05,hw*.62,belt+.022,belt+.045,xa+.11,xa+.15,dark,0)}
  try{const rr=roofRange(sp),x=rr[0]+.2;G.box(-.025,.025,sp.h,sp.h+.1,Z(x+.17),Z(x),dark,0)}catch(e){}
 }
@@ -323,6 +323,10 @@ function avPanel(G,sp,st,o,E){if(sp.truck||sp.bus||sp.moto||sp.tractor||!E.W3)re
   if(st.sport)for(const s of[-1,1]){const xa=hoodA+(hoodB-hoodA)*.35,xb=hoodA+(hoodB-hoodA)*.6;for(let k=0;k<3;k++){const p=pt(xa+(xb-xa)*k/3,.5,s),q=pt(xa+(xb-xa)*(k+.5)/3,.5,s);G.quad([p[0]-.07,p[1]+.002,p[2]],[p[0]+.07,p[1]+.002,p[2]],[q[0]+.07,q[1]+.002,q[2]],[q[0]-.07,q[1]+.002,q[2]],bk,0)}}}
  if(!sp.bed&&W3[0][0]-x0>.6){const ta=x0+.12,tb=W3[0][0]-.06;if(tb-ta>.25){lon(ta,tb,.86,.012);tra(tb,.88,.014);tra(ta,.86,.012)}}
  if(!sp.bed){const ra=W3[1][0]+.06,rb=W3[2][0]-.06;if(rb-ra>.5)lon(ra,rb,.82,.016)}
+ /* strešné lyžiny pri kombi, SUV a MPV */
+ if(!sp.bed&&[SPECS.suv,SPECS.bigsuv,SPECS.combi,SPECS.combis,SPECS.mpv,SPECS.suvcoupe].includes(sp)){const ra=W3[1][0]+.12,rb=W3[2][0]-.1,c=st.chromeW?PCOL.chrome:bk,m=st.chromeW?9:0,n=6;if(rb-ra>.6)for(const s of[-1,1]){const P=[],F=[];for(let i=0;i<=n;i++){const p=pt(ra+(rb-ra)*i/n,.8,s);F.push(p);P.push([p[0],p[1]+.04,p[2]])}for(let i=0;i<n;i++)G.limb(P[i],P[i+1],.013,.013,5,c,m);for(const i of[0,3,6])G.limb([F[i][0],F[i][1]-.005,F[i][2]],P[i],.012,.012,4,c,m)}}
+ /* zadný stierač na strmom zadnom skle */
+ {const a=W3[0],b=W3[1],dx=b[0]-a[0],dy=b[1]-a[1],ln=Math.hypot(dx,dy)||1;const q0=pt(a[0]+dx*.1,0,1),q1=pt(a[0]+dx*.5,0,1),sl=(q1[1]-q0[1])/Math.max(.01,dx*.4);/* len tam, kde horná plocha v mieste skla naozaj stúpa ako sklo – pri kolmej zadnej stene by stierač skončil na streche */if(!sp.bed&&!sp.cab&&dx<.8&&dy>.25&&sl>.4&&sl<1.7){const up=p=>[p[0],p[1]+.02+dx/ln*.01,p[2]+dy/ln*.012],P=(t,f)=>up(pt(a[0]+dx*t,f,1)),c=P(.1,0);G.limb(c,P(.36,.4),.011,.008,5,bk,0);G.limb(P(.3,.36),P(.5,.46),.009,.009,4,bk,0);G.box(c[0]-.03,c[0]+.03,c[1]-.02,c[1]+.02,c[2]-.02,c[2]+.02,bk,0)}}
  /* bok: spodna hrana dveri, svy naraznikov, lozka klucok */
  const fF=Math.min(x1-.9,W3[3][0]+.08),bP=pil.length?pil[0]:null,rE=pil.length>1?pil[1]-.05:sp.van?null:W3[0][0]+.35,dA=rE!=null&&rE<(bP||fF)-.4?rE:bP||W3[0][0]+.4,yd=bot+.115;
  for(const s of[-1,1]){if(fF-dA>.5){const a=Math.max(dA,sp.wh[0]+arR+.06),b=Math.min(fF,sp.wh[sp.wh.length-1]-arR-.06);if(b-a>.3)sideQ(a,b,yd,yd+.01,bk,0,null,.005,s)}
