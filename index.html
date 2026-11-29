@@ -4388,11 +4388,66 @@ function fdPeds_v1(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,{N,E}=sh.W.net,sp=Math.
  if(sh.ents.some(e=>e.dead))sh.ents=sh.ents.filter(e=>!e.dead)}
 function fdTl(){const sh=S.shift,D=sh.dv,q=D.rq,{N,E}=sh.W.net;D.tl=null;if(!q||!E[q.ei])return;const e=E[q.ei];if(e.ow)return;const p=hPtAt(e.pts,e.cum,q.s),al=Math.cos(sh.fl.hd-p.a);if(Math.abs(al)<.45)return;const toB=al>0,ni=toB?e.b:e.a,rem=toB?e.len-q.s:q.s,n=N[ni];if(D.tlDone!=null&&(D.tlDone!==ni||rem>26))D.tlDone=null;if(!n||!n.tl||rem>95)return;const st=hTlState(n,q.ei,sh.fl.t);D.tl={st,rem};
  if(st==="r"&&rem<7.5&&(rem>1?D.v>3:D.v>.5)&&!D.siren&&D.tlDone!==ni){D.tlDone=ni;award(0,-2,null,null);D.red=(D.red||0)+1;D.msg="Prejazd na červenú bez majákov. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}else if(st!=="r"&&rem<7.5&&D.tlDone!==ni)D.tlDone=ni}
-const FDS={g:null,o1:null,o2:null,f:null,t:0,sk:0,wd:0};
-function fdSndStop(){if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);const o1=FDS.o1,o2=FDS.o2;setTimeout(()=>{try{o1.stop();o2.stop()}catch(e){}},300)}catch(e){}FDS.g=FDS.o1=FDS.o2=FDS.f=null}
-function fdSnd(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdSndStop();return}const D=S.shift.dv,v=Math.abs(D.v),t=a.currentTime;FDS.t=performance.now();
- if(!FDS.g||FDS.ctx!==a){fdSndStop();FDS.ctx=a;const g=a.createGain(),f=a.createBiquadFilter(),o1=a.createOscillator(),o2=a.createOscillator();f.type="lowpass";f.frequency.value=400;f.Q.value=1.2;o1.type="sawtooth";o2.type="square";const g2=a.createGain();g2.gain.value=.5;o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(a.destination);g.gain.value=0;o1.start();o2.start();FDS.g=g;FDS.f=f;FDS.o1=o1;FDS.o2=o2}
- const GR=[0,8,16,26,38,70];let i=0;while(i<4&&v>=GR[i+1])i++;const r=clamp((v-GR[i])/(GR[i+1]-GR[i]),0,1),thr=KEYS.w||KEYS.arrowup?1:KEYS.s||KEYS.arrowdown?.35:.55,fr=v<.4?44:58+r*78+i*5;FDS.o1.frequency.setTargetAtTime(fr,t,.06);FDS.o2.frequency.setTargetAtTime(fr/2,t,.06);FDS.f.frequency.setTargetAtTime(260+(r*900+200)*thr,t,.08);FDS.g.gain.setTargetAtTime(.012+.022*thr+(v<.4?0:.006),t,.08);
+/* ── Zvuk motora podľa vozidla ──
+   Každé služobné vozidlo má vlastný profil: c valce, i voľnobeh, r maximálne otáčky, g počet prevodov, sh čas radenia (s),
+   tu turbo (0–1), br jas zvuku, ro drsnosť, bu burácanie (nerovnomerné zážihy), di diesel, po praskanie výfuku pri ubratí plynu, vo hlasitosť. */
+const FDENG={
+ "Kira Tatran":{c:3,i:880,r:6300,g:6,sh:.24,tu:.7,br:.55,ro:.5,bu:.25,vo:.9},
+ "Hyeon Sova":{c:4,i:800,r:6200,g:6,sh:.26,tu:.6,br:.45,ro:.3,vo:.9},
+ "Karpa Váhovec Combi":{c:4,i:800,r:4600,g:6,sh:.28,tu:.8,br:.3,ro:.55,di:1,vo:1},
+ "Rheinwagen Zásah":{c:4,i:780,r:4200,g:6,sh:.34,tu:.6,br:.2,ro:.7,di:1.4,vo:1.05},
+ "Karpa Mak":{c:4,i:820,r:6700,g:7,sh:.11,tu:.9,br:.6,ro:.35,po:.5,vo:1},
+ "Bavaro Tulák RT":{c:2,i:1100,r:9000,g:6,sh:.14,tu:0,br:.75,ro:.6,bu:.15,vo:1},
+ "Karpa Lipa RS":{c:4,i:800,r:6600,g:7,sh:.12,tu:.9,br:.5,ro:.4,po:.4,vo:1.05},
+ "Halvorn Inovec GT":{c:8,i:700,r:7200,g:6,sh:.2,tu:0,br:.5,ro:.55,bu:1,po:.9,vo:1.15},
+ "Bavaro Orkán 4×4":{c:6,i:720,r:7000,g:8,sh:.12,tu:.5,br:.6,ro:.2,po:.4,vo:1.05},
+ "Aurex Víchor Kombi":{c:8,i:740,r:6800,g:8,sh:.11,tu:.7,br:.5,ro:.4,bu:.55,po:.8,vo:1.15},
+ "Varzetti Kuna":{c:10,i:950,r:8600,g:7,sh:.08,tu:0,br:.95,ro:.3,po:1,vo:1.2}};
+const FDENGT={hatch:"Kira Tatran",suv:"Hyeon Sova",combi:"Karpa Váhovec Combi",van:"Rheinwagen Zásah",liftback:"Karpa Mak",moto:"Bavaro Tulák RT",bigsuv:"Karpa Lipa RS",coupe:"Halvorn Inovec GT",sport:"Bavaro Orkán 4×4",combis:"Aurex Víchor Kombi",super:"Varzetti Kuna"};
+function fdEngP(){const cop=copCar()||{};return FDENG[cop.name]||FDENG[FDENGT[cop.type]]||FDENG["Kira Tatran"]}
+/* tvar vlny motora: základ je jeden pracovný cyklus (2 otáčky), najsilnejšie sú násobky počtu valcov = frekvencia zážihov */
+function fdEngWave(a,P){const N=72,re=new Float32Array(N+1),im=new Float32Array(N+1);let s=P.c*7919+13;const rn=()=>{s=s*16807%2147483647;return s/2147483647};
+ for(let k=1;k<=N;k++){let A;if(k%P.c===0)A=1/Math.pow(k/P.c,2.1-P.br*1.1);else A=P.ro*.45/(1+Math.abs(k-P.c)*.3)/(1+k/(P.c*3));
+  if(P.bu){if(k*2===P.c||k*4===P.c)A+=P.bu*.9;if(k<P.c)A+=P.bu*.18}if(P.di&&k>P.c*2)A+=.1*P.di/(1+k/40);
+  const ph=rn()*6.2832;re[k]=A*Math.cos(ph);im[k]=A*Math.sin(ph)}
+ return a.createPeriodicWave(re,im)}
+const FDS={g:null,t:0,sk:0,wd:0,N:null};
+function fdSndStop(){if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
+function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.destination);const w=fdEngWave(a,P),stop=[];
+ const o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),ws=a.createWaveShaper(),lp=a.createBiquadFilter(),eg=a.createGain();
+ o.setPeriodicWave(w);o2.setPeriodicWave(w);o.frequency.value=o2.frequency.value=P.i/120;o2.detune.value=11;g2.gain.value=.45;
+ {const n=512,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.7)}ws.curve=cv}
+ lp.type="lowpass";lp.frequency.value=400;lp.Q.value=.7;eg.gain.value=0;o.connect(ws);o2.connect(g2);g2.connect(ws);ws.connect(lp);lp.connect(eg);eg.connect(m);stop.push(o,o2);
+ /* šum nasávania a výfuku */
+ const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+ const ns=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();ns.buffer=nb;ns.loop=true;bp.type="bandpass";bp.frequency.value=300;bp.Q.value=.8;ng.gain.value=0;ns.connect(bp);bp.connect(ng);ng.connect(m);stop.push(ns);
+ const N={m,o,o2,lp,eg,bp,ng,stop};
+ if(P.tu){const to=a.createOscillator(),tg=a.createGain();to.type="sine";to.frequency.value=1800;tg.gain.value=0;to.connect(tg);tg.connect(m);stop.push(to);N.to=to;N.tg=tg}
+ /* diesel: klepot v rytme zážihov */
+ if(P.di){const hp=a.createBiquadFilter(),cg=a.createGain(),fo=a.createOscillator(),fg=a.createGain();hp.type="highpass";hp.frequency.value=2100;cg.gain.value=0;fo.type="square";fo.frequency.value=P.i/120*P.c;fg.gain.value=0;ns.connect(hp);hp.connect(cg);cg.connect(m);fo.connect(fg);fg.connect(cg.gain);stop.push(fo);N.cg=cg;N.fo=fo;N.fg=fg}
+ for(const x of stop)x.start();return N}
+function fdSnd(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdSndStop();return}const D=S.shift.dv,v=Math.abs(D.v),t=a.currentTime,cop=copCar()||{},P=fdEngP();FDS.t=performance.now();
+ if(!FDS.g||FDS.ctx!==a||FDS.pid!==cop.name){fdSndStop();FDS.ctx=a;FDS.pid=cop.name;FDS.N=fdSndBuild(a,P);FDS.g=FDS.N.m;FDS.gear=0;FDS.rpm=260;FDS.cut=0;FDS.cd=0;FDS.boost=0;FDS.thr0=0;FDS.st=1.15;
+  /* štart: štartér a naskočenie motora */for(let i=0;i<5;i++)try{SFX.noise(.06,.028,260+i*25,2,i*.1,"bandpass")}catch(e){}}
+ const N=FDS.N,top=(cop.top||190)/3.6,ng=P.g,r1=P.c===2?.2:.17,vg=i=>top*r1*Math.pow(1.04/r1,i/(ng-1));
+ const fw=KEYS.w||KEYS.arrowup,bk=KEYS.s||KEYS.arrowdown,thr=FDS.st>0?0:fw&&D.v>-.5?1:bk&&D.v<.5?1:0;
+ /* radenie: pri plnom plyne sa radí pri vysokých otáčkach, pri voľnej jazde skôr */
+ FDS.cd-=dt;FDS.cut-=dt;if(D.v<.5)FDS.gear=0;let raw=v/vg(FDS.gear)*P.r;
+ if(FDS.cd<=0&&D.v>=.5&&FDS.st<=0){const up=P.r*(thr?.93:.45),dn=P.r*(thr?.55:.24);if(raw>up&&FDS.gear<ng-1){FDS.gear++;FDS.cd=.4;FDS.cut=P.sh}else if(raw<dn&&FDS.gear>0){FDS.gear--;FDS.cd=.3;FDS.cut=P.sh*.6}raw=v/vg(FDS.gear)*P.r}
+ const load=FDS.cut>0?0:thr;let tg=Math.max(P.i,raw);if(FDS.gear===0&&load)tg=Math.max(tg,P.i+P.r*.26);if(FDS.st>0){FDS.st-=dt;tg=FDS.st>.6?260:P.i*1.75}
+ tg=Math.min(tg,P.r);FDS.rpm+=(tg-FDS.rpm)*Math.min(1,dt*(tg>FDS.rpm?9:5.5));
+ const rpm=FDS.rpm*(1+(P.bu||0)*.012*Math.sin(t*7.3)*(FDS.rpm<P.i*1.3?1:0)),rn=clamp((rpm-P.i)/(P.r-P.i),0,1),f=rpm/120;
+ N.o.frequency.setTargetAtTime(f,t,.03);N.o2.frequency.setTargetAtTime(f,t,.03);
+ N.lp.frequency.setTargetAtTime(420+rn*(900+2600*P.br)+load*(700+900*P.br),t,.06);
+ N.eg.gain.setTargetAtTime((FDS.st>.6?.012:.028+.05*load)*(.75+.25*rn),t,.05);
+ N.bp.frequency.setTargetAtTime(180+rn*900,t,.08);N.ng.gain.setTargetAtTime(.004+.02*load*rn,t,.08);
+ /* turbo: tlak rastie s oneskorením, pri ubratí plynu odfúkne */
+ if(N.to){const bt=load*clamp(rn*1.6,0,1);FDS.boost+=(bt-FDS.boost)*Math.min(1,dt*(bt>FDS.boost?2.2:5));N.to.frequency.setTargetAtTime(1700+FDS.boost*5200+rn*900,t,.08);N.tg.gain.setTargetAtTime(P.tu*.007*FDS.boost*FDS.boost,t,.08);
+  if(FDS.thr0&&!thr&&FDS.boost>.5&&P.tu>.5)try{SFX.noise(.3,.03*P.tu,3200,.8,0,"bandpass")}catch(e){}}
+ if(N.cg){const d=.011*P.di*(1-.55*rn);N.fo.frequency.setTargetAtTime(f*P.c,t,.03);N.cg.gain.setTargetAtTime(d,t,.08);N.fg.gain.setTargetAtTime(d,t,.08)}
+ /* praskanie výfuku po ubratí plynu vo vysokých otáčkach */
+ if(P.po&&FDS.thr0&&!thr&&rn>.55){const k=2+Math.floor(Math.random()*4*P.po);for(let i=0;i<k;i++)try{SFX.noise(.035,.045*P.po,160+Math.random()*260,1.4,.08+Math.random()*.6,"bandpass")}catch(e){}}
+ FDS.thr0=thr;N.m.gain.setTargetAtTime(P.vo,t,.08);
  FDS.sk-=dt;const skid=(KEYS[" "]&&v>7)||(Math.abs(D.st)>.85&&v>24),grav=D.off&&v>5;if((skid||grav)&&FDS.sk<=0){FDS.sk=skid?.16:.22;try{SFX.noise(skid?.2:.24,skid?.035:.02,skid?1700:420,skid?2.5:.7,0,"bandpass")}catch(e){}}
  if(!FDS.wd)FDS.wd=setInterval(()=>{if(FDS.g&&(performance.now()-FDS.t>350||!fdOn()||S.screen!=="heli"))fdSndStop()},250)}
 function fdStep6(dt){{fdPeds(dt);fdTl();fdSnd(dt)}{try{fdOffStep(dt)}catch(e){if(!fdOffStep.w){fdOffStep.w=1;console.warn("fdoff",e)}}}}
