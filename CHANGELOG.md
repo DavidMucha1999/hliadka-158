@@ -51,6 +51,8 @@ Najnovšie zmeny sú hore.
 
 - **Svetlá vozidiel:** svetlomety majú chrómovú odrazovú plochu, projektory s tmavou šošovkou a svietiacim jadrom, oranžovú smerovku na vonkajšom konci a číre krycie sklo (predtým sivý panel s matnými krúžkami). Okrúhle svetlomety dostali šošovku a jadro. Pri brzdení svieti tretie brzdové svetlo na zadnej hrane strechy. Brzdové svetlo a nočná žiara zadných svetiel sedia vo výške skutočných lámp, predtým boli na niektorých autách vyššie.
 
+- **Kolesá:** pneumatiky a disky sú okrúhlejšie (24 hrán namiesto 16), päťlúčový disk má hrubšie lúče a pribudli tri nové vzory – šesť lúčov do V, šikmé lopatky a aerodynamický disk pre elektromobily. Brzdový kotúč je svetlejší a strmeň je na vonkajšej strane, takže ho vidno medzi lúčmi (pri športových autách červený). Autá v premávke striedajú šesť vzorov diskov namiesto troch.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
