@@ -386,7 +386,7 @@ const hxTake=(sh,i)=>{const H=HXS(sh),it=(H.q||[])[i];if(!it)return;if(sh.mis){t
   H.q=H.q.filter(x=>x!==it);const need=hxFuelNeed(sh,it.M);if(need>(sh.fuel||0))toast("Pozor: na túto výzvu treba asi "+need+" % paliva, máš "+Math.round(sh.fuel)+" %. Zváž tankovanie (H).");
   sh.offer=it.M;hBrief(it.M)};
 const hxQueueTick=(sh)=>{const H=HXS(sh),now=HXT();H.q=H.q||[];
-  for(const it of H.q.slice())if(now>it.exp){if(it.pri===1){S.save.rep=Math.max(0,(S.save.rep||0)-1);persist()}hxDrop(sh,it,"Výzvu „"+it.M.title.toLowerCase()+"“ prevzala iná posádka"+(it.pri===1?" – reputácia −1.":"."))}
+  for(const it of H.q.slice())if(now>it.exp){/* počas misie hráč výzvu prevziať nemôže, preto bez postihu */const pen=it.pri===1&&!sh.mis;if(pen){S.save.rep=Math.max(0,(S.save.rep||0)-1);persist()}hxDrop(sh,it,"Výzvu „"+it.M.title.toLowerCase()+"“ prevzala iná posádka"+(pen?" – reputácia −1.":"."))}
   /* nové výzvy prichádzajú aj počas misie */
   if(H.genT==null)H.genT=now+40;if(sh.mis&&now>H.genT){H.genT=now+75+Math.random()*60;if(H.q.length<3&&!sh.offer&&!modalOpen()){try{hNewMission()}catch(e){console.warn("hx gen",e)}}}};
 const hxQueueHtml=sh=>{const H=HXS(sh),q=H.q||[],now=HXT();if(!q.length)return sh.mis?"":`<div class="hx-q dim">Fronta výziev je prázdna – stredisko sa ozve.</div>`;
@@ -417,7 +417,7 @@ const hxBrief=sh=>{const W0=WEATHER[sh.wx]||{n:sh.wx},ac=typeof h7AC==="function
    <div><small>Stroj</small><b>${esc(ac.n||"")} · ${Math.round((ac.vmax||72)*3.6)} km/h · ${ac.winch?"s navijakom":"bez navijaka"}</b></div><div><small>Palivo</small><b>${Math.round(sh.fuel||100)} %</b></div>
    <div><small>Licencia pilota</small><b>${HXLN[lp]} (${hxPerk("pil",lp)})</b></div><div><small>Licencia operátora</small><b>${HXLN[lo]} (${hxPerk("op",lo)})</b></div></div>
    <ul class="hb-steps"><li>Výzvy od strediska sa zbierajú vo <b>fronte</b> (najviac 3). Vyber si podľa priority, vzdialenosti a paliva – klávesy <kbd>1</kbd>–<kbd>3</kbd> alebo klik.</li>
-   <li>Výzva s prioritou 1 čaká 4 minúty, ostatné 6 minút – potom ju prevezme iná posádka.</li><li>Tankuješ len na základni – <kbd>H</kbd> ťa tam dovezie. Licencie rastú za prácu v kresle pilota aj operátora.</li>${hxTips(sh)}</ul>
+   <li>Výzva s prioritou 1 čaká 4 minúty, bežná 6 a nízka 8 minút – potom ju prevezme iná posádka.</li><li>Tankuješ len na základni – <kbd>H</kbd> ťa tam dovezie. Licencie rastú za prácu v kresle pilota aj operátora.</li>${hxTips(sh)}</ul>
    <div class="ev-o"><button class="btn primary" id="hx-go">Začať službu</button></div>`);
   const b=document.getElementById("hx-go");if(b){b.onclick=()=>{closeModal();SFX.play("radio")};b.focus()}};
 /* ---------- licencie za misiu (v hodnotení) ---------- */

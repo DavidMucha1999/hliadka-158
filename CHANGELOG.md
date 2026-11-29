@@ -23,6 +23,12 @@ Najnovšie zmeny sú hore.
   - uzemnenie po havárii s asistentom letu trvá rovnako ako bez neho.
 - **Motorka a civilné auto:** vozidlo pridelené režimom, ktoré ešte nie je vo vozovom parku, servisuje útvar a neopotrebúva sa. Po povýšení sa motorka nestane predvoleným vozidlom obyčajnej hliadky. Tlačidlo na presun stanovišťa už neostáva viditeľné v režimoch bez stanovíšť.
 
+- **Menšie opravy pravidiel a textov:**
+  - nápoveda motorky a služby v civile už nesľubuje pravidlá, ktoré v hre nie sú; po neúspešnej naháňačke na pridelenom vozidle sa neradí odomknúť rýchlejšie;
+  - na motorke je kolega „na druhej motorke“ a jeho hlášky tomu zodpovedajú;
+  - vrtuľník: brífing v režime posádky neuvádza časový limit, ktorý neplatí; úvod správne uvádza čakanie výziev (4, 6 a 8 minút); záchrana osoby alebo člna sa nepočíta ako zadržanie; úloha v spoločnej akcii a prijaté hlásenie vyžadujú aspoň jednu úspešnú misiu; výzva s prioritou 1, ktorá vyprší počas misie, neuberá reputáciu; po prevzatí naliehavého prípadu sa nová výzva hneď otvorí;
+  - hliadka za volantom: vozidlo, ktoré pri úteku opustí okres, sa počíta ako stratené (−3 reputácie); bežné autá už nejazdia tesne nad limit; siréna sa na konci služby vypne.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
