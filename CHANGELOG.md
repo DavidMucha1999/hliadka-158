@@ -45,6 +45,8 @@ Najnovšie zmeny sú hore.
 
 - **Nárazy, vysielačka a hlasitosti:** náraz v hliadke za volantom znie podľa prekážky – plech a sklo pri aute, kovový zvon pri stĺpe, tupý úder pri stene, škrabnutie pri vytlačení – a jeho sila závisí od rýchlosti. Vysielačka vo všetkých režimoch má cvaknutie kľúčovania, šum a dvojtón na začiatku a šum na konci relácie. V nastaveniach pribudli posuvníky hlasitosti pre motor vozidla, sirény s klaksónom a vysielačku; posuvník prostredia platí aj pre premávku a nárazy.
 
+- **Semafory v hliadke za volantom:** rozsvietené svetlo bolo vidieť zo všetkých strán, takže vodič videl na stĺpe aj zelenú určenú priečnej ceste, kým jeho smer mal červenú. Teraz je z auta vidieť len svetlá otočené k nemu.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
