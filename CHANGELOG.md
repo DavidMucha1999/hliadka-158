@@ -41,6 +41,8 @@ Najnovšie zmeny sú hore.
 
 - **Zvuky cesty a prostredia (hliadka za volantom):** hukot pneumatík rastie s rýchlosťou a mení sa na poľnej ceste, pri vyššej rýchlosti pribúda vietor s poryvmi, pri prudkom brzdení, ručnej brzde a v ostrej zákrute pneumatiky súvisle kvília. V meste je počuť tichý ruch, mimo mesta cez deň vtáky a v noci cvrčky. Ozvena sirény je v meste výrazná a na otvorenej ceste slabá.
 
+- **Zvuky ostatných vozidiel (hliadka za volantom):** štyri najbližšie idúce vozidlá je počuť – motor podľa typu (osobné auto, dodávka, kamión, autobus, traktor) a šum pneumatík, umiestnené vľavo alebo vpravo, tlmené vzdialenosťou a s posunom výšky pri míňaní. Utekajúce auto má vytočený motor. Sanitka má vlastné rýchle kvílenie a hasiči hlboký pomalý dvojtón. Vodič, ktorému vojdeš tesne do cesty alebo do ktorého narazíš, zatrúbi.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.

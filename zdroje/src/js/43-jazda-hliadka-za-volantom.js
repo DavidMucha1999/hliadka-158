@@ -227,8 +227,38 @@ function fdAmb(a,A,dt,skid){const sh=S.shift,D=sh.dv,hp=sh.hp,v=Math.abs(D.v),t=
  if(urb<2&&!rain&&!snow&&v<16){FDS.bdT=(FDS.bdT==null?2:FDS.bdT)-dt;if(FDS.bdT<=0){const q=quiet*(urb?.6:1);
    if(night){FDS.bdT=.55+Math.random()*.5;const f=4100+Math.random()*500;for(let i=0;i<3;i++)fdChirp(a,f,f*.99,.03,.006*q,i*.045)}
    else{FDS.bdT=1.5+Math.random()*4.5;const k=1+Math.floor(Math.random()*4),f=2600+Math.random()*2200,up=Math.random()<.5;for(let i=0;i<k;i++)fdChirp(a,f*(up?.85:1.15),f*(up?1.2:.8),.07+Math.random()*.06,.009*q,i*(.11+Math.random()*.05))}}}}
+/* ── Zvuky ostatných vozidiel ──
+   Štyri najbližšie idúce vozidlá majú vlastný hlas (motor + šum pneumatík) umiestnený vľavo/vpravo, tlmený vzdialenosťou a s posunom výšky pri míňaní.
+   Najbližšia sanitka alebo hasiči majú vlastnú sirénu. Typ motora: f základ (Hz), k rast s rýchlosťou, lp jas, g hlasitosť. */
+const FDOK={"osobné auto":{f:62,k:3.4,lp:620,g:1},"SUV":{f:56,k:3.1,lp:560,g:1.05},"kombi":{f:60,k:3.3,lp:600,g:1},"dodávka":{f:50,k:2.6,lp:480,g:1.15},"kamión":{f:36,k:1.5,lp:340,g:1.7},"autobus":{f:40,k:1.7,lp:380,g:1.5},"traktor":{f:27,k:2.2,lp:300,g:1.6},"polícia":{f:62,k:3.4,lp:620,g:1},"sanitka":{f:50,k:2.6,lp:480,g:1.1},"hasiči":{f:38,k:1.6,lp:360,g:1.6}};
+const FDO={on:false,V:[],sr:null,hk:0};
+function fdOthBuild(a){const out=a.createGain();out.gain.value=0;out.connect(a.destination);const pan=()=>a.createStereoPanner?a.createStereoPanner():a.createGain();
+ const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const ns=a.createBufferSource();ns.buffer=nb;ns.loop=true;ns.start();
+ const V=[];for(let i=0;i<4;i++){const o=a.createOscillator(),lp=a.createBiquadFilter(),bp=a.createBiquadFilter(),ng=a.createGain(),g=a.createGain(),p=pan();o.type="sawtooth";o.frequency.value=60;lp.type="lowpass";lp.frequency.value=500;bp.type="bandpass";bp.frequency.value=900;bp.Q.value=.7;ng.gain.value=0;g.gain.value=0;o.connect(lp);lp.connect(g);ns.connect(bp);bp.connect(ng);ng.connect(g);g.connect(p);p.connect(out);o.start();V.push({o,lp,bp,ng,g,p,c:null})}
+ /* siréna cudzieho zásahového vozidla */
+ const so=a.createOscillator(),so2=a.createOscillator(),s2=a.createGain(),lf=a.createOscillator(),ls=a.createBiquadFilter(),lg=a.createGain(),pk=a.createBiquadFilter(),sg=a.createGain(),sp=pan();so.type="sawtooth";so2.type="square";s2.gain.value=.3;ls.type="lowpass";ls.frequency.value=14;lf.connect(ls);ls.connect(lg);lg.connect(so.frequency);lg.connect(so2.frequency);pk.type="lowpass";pk.frequency.value=2600;so.connect(pk);so2.connect(s2);s2.connect(pk);pk.connect(sg);sg.gain.value=0;sg.connect(sp);sp.connect(out);so.start();so2.start();lf.start();
+ return{out,V,ns,sr:{so,so2,lf,lg,sg,sp,kind:null},stop:[ns,so,so2,lf,...V.map(v=>v.o)]}}
+function fdOthStop(){if(!FDO.on)return;FDO.on=false;const N=FDO.N;FDO.N=null;try{N.out.gain.setTargetAtTime(0,FDO.ctx.currentTime,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.out.disconnect()}catch(e){}},300)}catch(e){}}
+/* krátke zatrúbenie cudzieho auta zo svojho miesta */
+function fdOthHonk(a,pn,vol,long){try{const t=a.currentTime,g=a.createGain(),fl=a.createBiquadFilter(),p=a.createStereoPanner?a.createStereoPanner():a.createGain(),d=long?.7:.28;if(p.pan)p.pan.value=pn;fl.type="lowpass";fl.frequency.value=2400;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.setValueAtTime(vol,t+d);g.gain.linearRampToValueAtTime(0,t+d+.05);fl.connect(g);g.connect(p);p.connect(a.destination);for(const f of[392,494]){const o=a.createOscillator();o.type="square";o.frequency.value=f;o.connect(fl);o.start(t);o.stop(t+d+.08)}}catch(e){}}
+function fdOth(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdOthStop();return}const sh=S.shift,D=sh.dv,hp=sh.hp,fl=sh.fl,t=a.currentTime;
+ if(!FDO.on||FDO.ctx!==a){fdOthStop();FDO.ctx=a;FDO.N=fdOthBuild(a);FDO.on=true;FDO.hk=3}const N=FDO.N;N.out.gain.setTargetAtTime(1,t,.1);
+ const ch=Math.cos(fl.hd),shd=Math.sin(fl.hd),pvx=ch*D.v,pvy=shd*D.v,near=[];let em=null,emd=1e9;
+ for(const c of sh.cars){const dx=c.x-hp.x,dy=c.y-hp.y,d2=dx*dx+dy*dy;if(d2>78400)continue;const d=Math.sqrt(d2);if(c.emer&&!c.park&&d<emd){em=c;emd=d}if(d>75||c.park||c.hold||!(c.v>1.5)||Math.abs((c.e3||0)-(D.el||0))>4)continue;near.push([d,c])}
+ near.sort((x,y)=>x[0]-y[0]);const pick=near.slice(0,4).map(x=>x[1]);
+ /* hlasy ostávajú pri svojom vozidle, kým je medzi najbližšími */
+ for(const v of N.V)if(v.c&&!pick.includes(v.c))v.c=null;for(const c of pick)if(!N.V.some(v=>v.c===c)){const v=N.V.find(v=>!v.c);if(v){v.c=c;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(0,t)}}
+ const geo=c=>{const dx=c.x-hp.x,dy=c.y-hp.y,d=Math.hypot(dx,dy)||1,lat=-dx*shd+dy*ch,cvx=Math.cos(c.a)*c.v,cvy=Math.sin(c.a)*c.v,cl=-((cvx-pvx)*dx+(cvy-pvy)*dy)/d;return{d,pan:clamp(lat/14,-1,1),dop:clamp(1+cl/343,.82,1.2)}};
+ for(const v of N.V){const c=v.c;if(!c){v.g.gain.setTargetAtTime(0,t,.08);continue}const K=FDOK[c.kind]||FDOK["osobné auto"],G=geo(c),rev=c.flee?1.7:1,att=1/(1+Math.pow(G.d/11,2));
+  v.o.frequency.setTargetAtTime((K.f+c.v*K.k)*rev*G.dop,t,.05);v.lp.frequency.setTargetAtTime(K.lp*(c.flee?1.8:1)*(.8+att*.6),t,.08);v.bp.frequency.setTargetAtTime((700+c.v*14)*G.dop,t,.08);
+  v.ng.gain.setTargetAtTime(1.6*clamp(c.v/25,0,1.5),t,.08);v.g.gain.setTargetAtTime(.03*K.g*(c.flee?1.6:1)*att,t,.07);if(v.p.pan)v.p.pan.setTargetAtTime(G.pan,t,.05)}
+ /* siréna: sanitka rýchle kvílenie, hasiči hlboký pomalý dvojtón */
+ const R=N.sr;if(em&&emd<260){if(R.kind!==em.kind){R.kind=em.kind;const fire=em.kind==="hasiči";R.lf.type=fire?"square":"triangle";R.lf.frequency.setValueAtTime(fire?.55:1.25,t);R.lg.gain.setValueAtTime(fire?62:330,t);R.base=fire?455:980}const G=geo(em);R.so.frequency.setTargetAtTime(R.base*G.dop,t,.05);R.so2.frequency.setTargetAtTime(R.base*G.dop,t,.05);R.sg.gain.setTargetAtTime(.035/(1+Math.pow(emd/80,2)),t,.1);if(R.sp.pan)R.sp.pan.setTargetAtTime(G.pan,t,.08)}else R.sg.gain.setTargetAtTime(0,t,.15);
+ /* trúbenie: auto, ktorému hráč vošiel tesne do cesty a musí brzdiť, a auto, do ktorého hráč narazil */
+ FDO.hk-=dt;if(FDO.hk<=0&&!D.siren){for(const c of pick){if(c.pol||c.emer||c.flee)continue;const dx=hp.x-c.x,dy=hp.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a),al=dx*ca+dy*sa,lt=-dx*sa+dy*ca,pal=pvx*ca+pvy*sa;if(al>3&&al<13&&Math.abs(lt)<1.7&&c.v>5&&pal<c.v-4){FDO.hk=5+Math.random()*4;const G=geo(c);fdOthHonk(a,G.pan,.03/(1+G.d/20),Math.random()<.35);break}}}
+ if((D.crash||0)>(FDO.cr||0)){if(FDO.cr!=null)fdOthHonk(a,0,.03,true);}FDO.cr=D.crash||0}
 const FDS={g:null,t:0,sk:0,wd:0,N:null};
-function fdSndStop(){if(FDS.hn){FDS.hn=0;hornStop()}if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
+function fdSndStop(){if(FDS.hn){FDS.hn=0;hornStop()}try{fdOthStop()}catch(e){}if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
 function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.destination);const w=fdEngWave(a,P),stop=[];
  const o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),ws=a.createWaveShaper(),lp=a.createBiquadFilter(),eg=a.createGain();
  o.setPeriodicWave(w);o2.setPeriodicWave(w);o.frequency.value=o2.frequency.value=P.i/120;o2.detune.value=11;g2.gain.value=.45;
@@ -267,6 +297,7 @@ function fdSnd(dt){{const hk=!!KEYS.h&&!modalOpen();if(hk&&!FDS.hn){FDS.hn=1;hor
  /* kvílenie pneumatík je súvislé (fdAmb), štrk mimo cesty ostáva v krátkych dávkach */
  FDS.sk-=dt;const skid=(KEYS[" "]&&v>7)||(Math.abs(D.st)>.85&&v>24)||((KEYS.s||KEYS.arrowdown)&&D.v>22),grav=D.off&&v>5;if(grav&&FDS.sk<=0){FDS.sk=.22;try{SFX.noise(.24,.02,420,.7,0,"bandpass")}catch(e){}}
  try{fdAmb(a,N.a,dt,skid)}catch(e){if(!fdAmb.w){fdAmb.w=1;console.warn("fdamb",e)}}
+ try{fdOth(dt)}catch(e){if(!fdOth.w){fdOth.w=1;console.warn("fdoth",e)}}
  if(!FDS.wd)FDS.wd=setInterval(()=>{if(FDS.g&&(performance.now()-FDS.t>350||!fdOn()||S.screen!=="heli"))fdSndStop()},250)}
 function fdStep6(dt){{fdPeds(dt);fdTl();fdSnd(dt)}{try{fdOffStep(dt)}catch(e){if(!fdOffStep.w){fdOffStep.w=1;console.warn("fdoff",e)}}}}
 function fdHud6(g,w,h){const sh=S.shift,D=sh.dv,L=D.tl;if(!L)return;const x=200,y=h-86,C={r:"#ff4b4b",a:"#ffb21f",g:"#3ccb8c"};g.save();g.fillStyle="rgba(8,13,24,.82)";rrect(g,x,y,150,70,10);g.fill();g.fillStyle="#0a0f1a";rrect(g,x+10,y+8,22,54,6);g.fill();["r","a","g"].forEach((k,i)=>{g.fillStyle=L.st===k?C[k]:"rgba(255,255,255,.12)";g.beginPath();g.arc(x+21,y+18+i*17,6.5,0,7);g.fill()});g.textAlign="left";g.textBaseline="middle";g.font=`700 13px ${MONO}`;g.fillStyle="#fff";g.fillText(`semafor ${Math.round(L.rem)} m`,x+42,y+24);g.font=`600 11px ${MONO}`;g.fillStyle=L.st==="r"?(D.siren?"#ffcb5c":"#ff8a7a"):L.st==="a"?"#ffcb5c":"#7ff0bd";g.fillText(L.st==="r"?(D.siren?"majáky: opatrne":"červená – stoj"):L.st==="a"?"oranžová":"zelená – voľno",x+42,y+44);g.restore()}
