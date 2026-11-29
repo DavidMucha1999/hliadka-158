@@ -43,6 +43,8 @@ Najnovšie zmeny sú hore.
 
 - **Zvuky ostatných vozidiel (hliadka za volantom):** štyri najbližšie idúce vozidlá je počuť – motor podľa typu (osobné auto, dodávka, kamión, autobus, traktor) a šum pneumatík, umiestnené vľavo alebo vpravo, tlmené vzdialenosťou a s posunom výšky pri míňaní. Utekajúce auto má vytočený motor. Sanitka má vlastné rýchle kvílenie a hasiči hlboký pomalý dvojtón. Vodič, ktorému vojdeš tesne do cesty alebo do ktorého narazíš, zatrúbi.
 
+- **Nárazy, vysielačka a hlasitosti:** náraz v hliadke za volantom znie podľa prekážky – plech a sklo pri aute, kovový zvon pri stĺpe, tupý úder pri stene, škrabnutie pri vytlačení – a jeho sila závisí od rýchlosti. Vysielačka vo všetkých režimoch má cvaknutie kľúčovania, šum a dvojtón na začiatku a šum na konci relácie. V nastaveniach pribudli posuvníky hlasitosti pre motor vozidla, sirény s klaksónom a vysielačku; posuvník prostredia platí aj pre premávku a nárazy.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.

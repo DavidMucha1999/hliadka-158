@@ -14,11 +14,11 @@ function fdUpdate(dt){const sh=S.shift,hp=sh.hp,fl=sh.fl,D=sh.dv,W3=sh.W,T=hTer(
  if(acc>0){if(D.v<0)D.v+=14*dt;else D.v+=(D.off?3.2:7.5)*PF.acc*(1-Math.min(1,D.v/VM)*.85)*dt}else if(acc<0){if(D.v>.5)D.v-=15*dt;else D.v-=4*dt}else D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),(1.2+Math.abs(D.v)*.03)*dt);
  if(hb)D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),22*dt);if(D.off&&Math.abs(D.v)>13)D.v-=Math.sign(D.v)*18*dt;D.v=clamp(D.v,-8,VM);
  D.st+=(str+(Math.abs(D.v)>3?PF.pull:0)-D.st)*Math.min(1,dt*6);const sp=Math.abs(D.v),yaw=D.st*clamp(D.v/5,-1,1)*(1.75-1.2*Math.min(1,sp/45));fl.hd=hAng(fl.hd+yaw*dt);fl.yr=yaw;
- const nx=hp.x+Math.cos(fl.hd)*D.v*dt,ny=hp.y+Math.sin(fl.hd)*D.v*dt;let blk=nx<10||nx>HW-10||ny<10||ny>HW-10||(hIsWater(nx,ny)&&!fdOnRoad(nx,ny));try{const bb=!blk&&hBldAt(nx,ny);if(bb&&!bb.fdOff)blk=true;if(!blk&&sp>2&&fdPole(nx,ny)){blk=true;if(D.bumpT<=0){D.msg="Náraz do stĺpa.";D.msgT=3}}}catch(e){}if(!blk&&D.off&&hInF(nx,ny)&&sp>3)blk=true;
- if(blk){if(sp>6){try{SFX.play("crash")}catch(e){}D.bumpT=.5;D.wall=(D.wall||0)+1;try{avHit(null,D.v>0)}catch(e){}}D.v=-D.v*.25}else{hp.x=nx;hp.y=ny;D.odo+=D.v*dt}
+ const nx=hp.x+Math.cos(fl.hd)*D.v*dt,ny=hp.y+Math.sin(fl.hd)*D.v*dt;D._bk=null;let blk=nx<10||nx>HW-10||ny<10||ny>HW-10||(hIsWater(nx,ny)&&!fdOnRoad(nx,ny));try{const bb=!blk&&hBldAt(nx,ny);if(bb&&!bb.fdOff)blk=true;if(!blk&&sp>2&&fdPole(nx,ny)){blk=true;D._bk="pole";if(D.bumpT<=0){D.msg="Náraz do stĺpa.";D.msgT=3}}}catch(e){}if(!blk&&D.off&&hInF(nx,ny)&&sp>3)blk=true;
+ if(blk){if(sp>6){try{crashFx(D._bk||"wall",sp)}catch(e){}D.bumpT=.5;D.wall=(D.wall||0)+1;try{avHit(null,D.v>0)}catch(e){}}D.v=-D.v*.25}else{hp.x=nx;hp.y=ny;D.odo+=D.v*dt}
  /* nárazová zóna je obdĺžnik podľa skutočnej dĺžky a šírky oboch vozidiel (predtým kruh 2,6 m okolo stredu) */
- const pB=fdDimP();for(const c of sh.cars){if(sp<=2||D.bumpT>0||Math.abs((c.e3||0)-(D.el||0))>3)continue;const cB=fdDim(c),d=Math.hypot(c.x-hp.x,c.y-hp.y);if(d>pB[0]+cB[0]+2)continue;const hit=m=>fdBoxHit(hp.x,hp.y,fl.hd,pB[0]+m,pB[1]+m,c.x,c.y,c.a,cB[0],cB[1]);if(c.flee&&D.st2===c&&hit(.35)){try{fdPit(c)}catch(e){console.warn("fdpit",e)}continue}if(hit(-.06)){try{avHit(c,D.v>0)}catch(e){}D.v*=-.3;D.bumpT=1.2;try{SFX.play("crash")}catch(e){}c.stop=Math.max(c.stop||0,2);S.save.rep=Math.max(0,S.save.rep-2);persist();renderHUD();D.crash=(D.crash||0)+1;toast("Náraz do vozidla! Reputácia −2.")}}
-  for(const c of sh.cars){const w=c.avTw;if(!w||w.cx==null||sp<=2||D.bumpT>0||Math.abs((c.e3||0)-(D.el||0))>3)continue;if(Math.hypot(w.cx-hp.x,w.cy-hp.y)<pB[0]+(w.hl||2)+2&&fdBoxHit(hp.x,hp.y,fl.hd,pB[0]-.06,pB[1]-.06,w.cx,w.cy,w.a||0,w.hl||w.r,w.hw||w.r)){try{avHit(null,D.v>0)}catch(e){}D.v*=-.3;D.bumpT=1.2;try{SFX.play("crash")}catch(e){}c.stop=Math.max(c.stop||0,2);S.save.rep=Math.max(0,S.save.rep-2);persist();renderHUD();D.crash=(D.crash||0)+1;toast("Náraz do prívesu! Reputácia −2.");break}}
+ const pB=fdDimP();for(const c of sh.cars){if(sp<=2||D.bumpT>0||Math.abs((c.e3||0)-(D.el||0))>3)continue;const cB=fdDim(c),d=Math.hypot(c.x-hp.x,c.y-hp.y);if(d>pB[0]+cB[0]+2)continue;const hit=m=>fdBoxHit(hp.x,hp.y,fl.hd,pB[0]+m,pB[1]+m,c.x,c.y,c.a,cB[0],cB[1]);if(c.flee&&D.st2===c&&hit(.35)){try{fdPit(c)}catch(e){console.warn("fdpit",e)}continue}if(hit(-.06)){try{avHit(c,D.v>0)}catch(e){}D.v*=-.3;D.bumpT=1.2;try{crashFx("car",sp)}catch(e){}c.stop=Math.max(c.stop||0,2);S.save.rep=Math.max(0,S.save.rep-2);persist();renderHUD();D.crash=(D.crash||0)+1;toast("Náraz do vozidla! Reputácia −2.")}}
+  for(const c of sh.cars){const w=c.avTw;if(!w||w.cx==null||sp<=2||D.bumpT>0||Math.abs((c.e3||0)-(D.el||0))>3)continue;if(Math.hypot(w.cx-hp.x,w.cy-hp.y)<pB[0]+(w.hl||2)+2&&fdBoxHit(hp.x,hp.y,fl.hd,pB[0]-.06,pB[1]-.06,w.cx,w.cy,w.a||0,w.hl||w.r,w.hw||w.r)){try{avHit(null,D.v>0)}catch(e){}D.v*=-.3;D.bumpT=1.2;try{crashFx("car",sp)}catch(e){}c.stop=Math.max(c.stop||0,2);S.save.rep=Math.max(0,S.save.rep-2);persist();renderHUD();D.crash=(D.crash||0)+1;toast("Náraz do prívesu! Reputácia −2.");break}}
  D.bumpT=Math.max(0,D.bumpT-dt);hp.vx=Math.cos(fl.hd)*D.v;hp.vy=Math.sin(fl.hd)*D.v;{const q=D.rq=fdRoadAt(hp.x,hp.y),te=q?hElev(W3.net.E[q.ei],q.s):0;D.el=(D.el||0)+(te-(D.el||0))*Math.min(1,dt*8)}fl.y=T(hp.x,hp.y)+D.el;sh.hh=fl.hd;
  fdTraffic(dt);try{fdStep5(dt)}catch(e){console.warn("fd5",e)}try{fdStep6(dt)}catch(e){console.warn("fd6",e)}try{fdStep2(dt)}catch(e){console.warn("fd2",e)}try{fdStep3(dt)}catch(e){console.warn("fd3",e)}try{fdStep4(dt)}catch(e){console.warn("fd4",e)}if(Math.floor(sh.min)!==sh.hm){sh.hm=Math.floor(sh.min);renderHUD();const ck=document.querySelector(".mh-clock");if(ck)ck.textContent=clockStr(sh.min)}if(sh.min>=480){cancelAnimationFrame(hRaf);try{sirenStop()}catch(e){}endShift()}}
 {const u0=hUpdate;hUpdate=function(dt){if(fdOn())return fdUpdate(dt);return u0.apply(this,arguments)}}
@@ -132,7 +132,7 @@ function fdDim(c){const sp=avSp(c)||{};return[(sp.len||4.5)/2,sp.truck||sp.bus?1
 function fdDimP(){const cop=copCar()||{},ps=SPECS[cop.type]||{};return[(ps.len||4.5)/2,cop.type==="moto"?.45:.92]}
 /* prienik dvoch natočených obdĺžnikov (stred, uhol, polovičná dĺžka a šírka) */
 function fdBoxHit(ax,ay,aa,al,aw,bx,by,ba,bl,bw){const dx=bx-ax,dy=by-ay,ca=Math.cos(aa),sa=Math.sin(aa),cb=Math.cos(ba),sb=Math.sin(ba),c=Math.abs(ca*cb+sa*sb),s=Math.abs(sa*cb-ca*sb);return Math.abs(dx*ca+dy*sa)<=al+bl*c+bw*s&&Math.abs(dy*ca-dx*sa)<=aw+bl*s+bw*c&&Math.abs(dx*cb+dy*sb)<=bl+al*c+aw*s&&Math.abs(dy*cb-dx*sb)<=bw+al*s+aw*c}
-function fdPit(c){const sh=S.shift,D=sh.dv,CH=D.chase,kmh=Math.abs(D.v)*3.6;D.bumpT=1.4;try{SFX.play("crash")}catch(e){}if(CH&&CH.pitT>0){D.v*=.7;return}const ok=chance(kmh<80?.7:.45);D.v*=ok?.45:.6;if(CH){CH.pit=(CH.pit||0)+1;CH.pitT=3}
+function fdPit(c){const sh=S.shift,D=sh.dv,CH=D.chase,kmh=Math.abs(D.v)*3.6;D.bumpT=1.4;try{crashFx(CH&&CH.pitT>0?"scrape":"car",Math.abs(D.v))}catch(e){}if(CH&&CH.pitT>0){D.v*=.7;return}const ok=chance(kmh<80?.7:.45);D.v*=ok?.45:.6;if(CH){CH.pit=(CH.pit||0)+1;CH.pitT=3}
  if(ok){if(kmh>=90){S.save.rep=Math.max(0,S.save.rep-1);persist();renderHUD()}if(CH)CH.how="pit";fdStopFlee(c,"Vozidlo zastavené služobným autom (vytlačenie z jazdnej dráhy).","Vozidlo je vytlačené a stojí. Dobrá práca.",kmh>=90?"Vytlačený, ale vo vysokej rýchlosti: reputácia −1. Zastav za ním.":"Vytlačený z cesty! Zastav za ním.")}
  else{if(CH)CH.slipT=1.2;D.msg="Náraz ho nezastavil. Skús to znova alebo sa drž tesne za ním.";D.msgT=4}}
 function fdBlock(){const sh=S.shift,D=sh.dv,CH=D.chase;if(!CH||!D.st2||!D.st2.flee)return;if(CH.rb){toast(CH.rb.done?"Zátaras sa dá vyžiadať len raz za naháňačku.":"Zátaras sa už pripravuje.");return}if(CH.t<5){toast("Operačné potrebuje pár sekúnd – ohlás smer úteku a skús to o chvíľu.");return}CH.rb={T:9+Math.random()*5};radio("Operačné: rozumiem, pripravujeme zátaras. Držte kontakt s vozidlom.");try{SFX.play("radio")}catch(e){}}
@@ -147,7 +147,7 @@ function fdStep4(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,E=sh.W.net.E,c=D.st2;
  CH.t+=dt;CH.slipT=Math.max(0,CH.slipT-dt);CH.pitT=Math.max(0,CH.pitT-dt);const d=Math.hypot(c.x-hp.x,c.y-hp.y);CH.d=d;CH.max=Math.max(CH.max,c.v);
  if(c.e!==CH.e){CH.e=c.e;if(c.v>13&&CH.t>3&&chance(.22)){CH.slipT=1.5;if(d<120){D.msg="Dostal šmyk v zákrute – teraz ho dobehni!";D.msgT=3}}}
  let cap=1e3;if(CH.t>35)cap=Math.max(15,44-(CH.t-35)*.45);if(CH.slipT>0)cap=Math.min(cap,7);if(c.v>cap)c.v=Math.max(cap,c.v-22*dt);
- if(CH.t>18&&c.v>23&&Math.random()<.011*dt){try{if(d<200)SFX.play("crash")}catch(e){}CH.how="crash";fdStopFlee(c,"Vodič pri úteku nezvládol riadenie a havaroval.","Vozidlo havarovalo a stojí. Skontrolujte posádku.","Nezvládol riadenie a havaroval! Zastav pri ňom.");return}
+ if(CH.t>18&&c.v>23&&Math.random()<.011*dt){try{if(d<200)crashFx("car",c.v*(1-d/260))}catch(e){}CH.how="crash";fdStopFlee(c,"Vodič pri úteku nezvládol riadenie a havaroval.","Vozidlo havarovalo a stojí. Skontrolujte posádku.","Nezvládol riadenie a havaroval! Zastav pri ňom.");return}
  if(CH.rb&&!CH.rb.done){CH.rb.T-=dt;if(CH.rb.T<=0){fdBlockGo(c);if(!c.flee)return}}
  CH.sayT-=dt;if(CH.sayT<=0){CH.sayT=11+Math.random()*5;const e=E[c.e],pl=hPlaceNear(sh.W,c.x,c.y);radio(`${S.save.callsign||"Hliadka"}: prenasledujem ${c.pc?c.pc.plate:"vozidlo"}, ${e.name}${pl?", "+pl:""}, ${Math.round(c.v*3.6)} km/h.`)}}
 function fdKey4(k){if(k==="b")fdBlock()}
@@ -177,7 +177,7 @@ function fdPeds_v1(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,{N,E}=sh.W.net,sp=Math.
   else if(e.st==="wait"){e.wT+=dt;const busy=sh.cars.some(c=>c.e===e.e&&!c.park&&c.v>2&&Math.abs((c.dir>0?c.t:ed.len-c.t)-e.s)<26),me=Math.hypot(hp.x-e.x,hp.y-e.y)<22&&sp>4;if(e.wT>1.2&&!busy&&!me){e.st="cross"}else if(e.wT>9){e.st="walk"}}
   else if(e.st==="cross"){e.off-=e.side*e.sp*1.15*dt;if(e.off*e.side<=-e.sw){e.side=-e.side;e.off=e.side*e.sw;e.st="walk";e.warn=0}}
   fdPedPos(sh,e);const d=Math.hypot(e.x-hp.x,e.y-hp.y);
-  if(d<1.25&&sp>1.5&&Math.abs(D.el||0)<1){e.dead=1;D.v*=.25;D.bumpT=1.5;try{SFX.play("crash")}catch(x){}award(0,-15,null,null);D.pedHit=(D.pedHit||0)+1;radio("Operačné: hliadka zrazila chodca! Na miesto ide záchranka a inšpekcia.","bolo-msg");D.msg="Zrazil si chodca. Reputácia −15.";D.msgT=7}
+  if(d<1.25&&sp>1.5&&Math.abs(D.el||0)<1){e.dead=1;D.v*=.25;D.bumpT=1.5;try{crashFx("ped",sp)}catch(x){}award(0,-15,null,null);D.pedHit=(D.pedHit||0)+1;radio("Operačné: hliadka zrazila chodca! Na miesto ide záchranka a inšpekcia.","bolo-msg");D.msg="Zrazil si chodca. Reputácia −15.";D.msgT=7}
   else if(e.st==="cross"&&Math.abs(e.off)<hw+.3&&d<4.6&&sp>8.3&&!e.warn){e.warn=1;D.pedWarn=(D.pedWarn||0)+1;award(0,-2,null,null);D.msg="Ohrozil si chodca na ceste. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}}
  if(sh.ents.some(e=>e.dead))sh.ents=sh.ents.filter(e=>!e.dead)}
 function fdTl(){const sh=S.shift,D=sh.dv,q=D.rq,{N,E}=sh.W.net;D.tl=null;if(!q||!E[q.ei])return;const e=E[q.ei];if(e.ow)return;const p=hPtAt(e.pts,e.cum,q.s),al=Math.cos(sh.fl.hd-p.a);if(Math.abs(al)<.45)return;const toB=al>0,ni=toB?e.b:e.a,rem=toB?e.len-q.s:q.s,n=N[ni];if(D.tlDone!=null&&(D.tlDone!==ni||rem>26))D.tlDone=null;if(!n||!n.tl||rem>95)return;const st=hTlState(n,q.ei,sh.fl.t);D.tl={st,rem};
@@ -242,7 +242,7 @@ function fdOthStop(){if(!FDO.on)return;FDO.on=false;const N=FDO.N;FDO.N=null;try
 /* krátke zatrúbenie cudzieho auta zo svojho miesta */
 function fdOthHonk(a,pn,vol,long){try{const t=a.currentTime,g=a.createGain(),fl=a.createBiquadFilter(),p=a.createStereoPanner?a.createStereoPanner():a.createGain(),d=long?.7:.28;if(p.pan)p.pan.value=pn;fl.type="lowpass";fl.frequency.value=2400;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.setValueAtTime(vol,t+d);g.gain.linearRampToValueAtTime(0,t+d+.05);fl.connect(g);g.connect(p);p.connect(a.destination);for(const f of[392,494]){const o=a.createOscillator();o.type="square";o.frequency.value=f;o.connect(fl);o.start(t);o.stop(t+d+.08)}}catch(e){}}
 function fdOth(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdOthStop();return}const sh=S.shift,D=sh.dv,hp=sh.hp,fl=sh.fl,t=a.currentTime;
- if(!FDO.on||FDO.ctx!==a){fdOthStop();FDO.ctx=a;FDO.N=fdOthBuild(a);FDO.on=true;FDO.hk=3}const N=FDO.N;N.out.gain.setTargetAtTime(1,t,.1);
+ if(!FDO.on||FDO.ctx!==a){fdOthStop();FDO.ctx=a;FDO.N=fdOthBuild(a);FDO.on=true;FDO.hk=3}const N=FDO.N;N.out.gain.setTargetAtTime(sndV("amb"),t,.1);
  const ch=Math.cos(fl.hd),shd=Math.sin(fl.hd),pvx=ch*D.v,pvy=shd*D.v,near=[];let em=null,emd=1e9;
  for(const c of sh.cars){const dx=c.x-hp.x,dy=c.y-hp.y,d2=dx*dx+dy*dy;if(d2>78400)continue;const d=Math.sqrt(d2);if(c.emer&&!c.park&&d<emd){em=c;emd=d}if(d>75||c.park||c.hold||!(c.v>1.5)||Math.abs((c.e3||0)-(D.el||0))>4)continue;near.push([d,c])}
  near.sort((x,y)=>x[0]-y[0]);const pick=near.slice(0,4).map(x=>x[1]);
@@ -258,7 +258,7 @@ function fdOth(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdOthStop();re
  FDO.hk-=dt;if(FDO.hk<=0&&!D.siren){for(const c of pick){if(c.pol||c.emer||c.flee)continue;const dx=hp.x-c.x,dy=hp.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a),al=dx*ca+dy*sa,lt=-dx*sa+dy*ca,pal=pvx*ca+pvy*sa;if(al>3&&al<13&&Math.abs(lt)<1.7&&c.v>5&&pal<c.v-4){FDO.hk=5+Math.random()*4;const G=geo(c);fdOthHonk(a,G.pan,.03/(1+G.d/20),Math.random()<.35);break}}}
  if((D.crash||0)>(FDO.cr||0)){if(FDO.cr!=null)fdOthHonk(a,0,.03,true);}FDO.cr=D.crash||0}
 const FDS={g:null,t:0,sk:0,wd:0,N:null};
-function fdSndStop(){if(FDS.hn){FDS.hn=0;hornStop()}try{fdOthStop()}catch(e){}if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
+function fdSndStop(){if(FDS.hn){FDS.hn=0;hornStop()}try{fdOthStop()}catch(e){}if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime,N=FDS.N;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);N.am.gain.cancelScheduledValues(t);N.am.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{for(const o of N.stop)try{o.stop()}catch(e){}try{N.m.disconnect();N.am.disconnect()}catch(e){}},300)}catch(e){}FDS.g=FDS.N=null}
 function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.destination);const w=fdEngWave(a,P),stop=[];
  const o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),ws=a.createWaveShaper(),lp=a.createBiquadFilter(),eg=a.createGain();
  o.setPeriodicWave(w);o2.setPeriodicWave(w);o.frequency.value=o2.frequency.value=P.i/120;o2.detune.value=11;g2.gain.value=.45;
@@ -267,7 +267,7 @@ function fdSndBuild(a,P){const m=a.createGain();m.gain.value=0;m.connect(a.desti
  /* šum nasávania a výfuku */
  const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
  const ns=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();ns.buffer=nb;ns.loop=true;bp.type="bandpass";bp.frequency.value=300;bp.Q.value=.8;ng.gain.value=0;ns.connect(bp);bp.connect(ng);ng.connect(m);stop.push(ns);
- const N={m,o,o2,lp,eg,bp,ng,stop};N.a=fdAmbBuild(a,ns,m);
+ const am=a.createGain();am.gain.value=0;am.connect(a.destination);const N={m,am,o,o2,lp,eg,bp,ng,stop};N.a=fdAmbBuild(a,ns,am);
  if(P.tu){const to=a.createOscillator(),tg=a.createGain();to.type="sine";to.frequency.value=1800;tg.gain.value=0;to.connect(tg);tg.connect(m);stop.push(to);N.to=to;N.tg=tg}
  /* diesel: klepot v rytme zážihov */
  if(P.di){const hp=a.createBiquadFilter(),cg=a.createGain(),fo=a.createOscillator(),fg=a.createGain();hp.type="highpass";hp.frequency.value=2100;cg.gain.value=0;fo.type="square";fo.frequency.value=P.i/120*P.c;fg.gain.value=0;ns.connect(hp);hp.connect(cg);cg.connect(m);fo.connect(fg);fg.connect(cg.gain);stop.push(fo);N.cg=cg;N.fo=fo;N.fg=fg}
@@ -293,7 +293,7 @@ function fdSnd(dt){{const hk=!!KEYS.h&&!modalOpen();if(hk&&!FDS.hn){FDS.hn=1;hor
  if(N.cg){const d=.011*P.di*(1-.55*rn);N.fo.frequency.setTargetAtTime(f*P.c,t,.03);N.cg.gain.setTargetAtTime(d,t,.08);N.fg.gain.setTargetAtTime(d,t,.08)}
  /* praskanie výfuku po ubratí plynu vo vysokých otáčkach */
  if(P.po&&FDS.thr0&&!thr&&rn>.55){const k=2+Math.floor(Math.random()*4*P.po);for(let i=0;i<k;i++)try{SFX.noise(.035,.045*P.po,160+Math.random()*260,1.4,.08+Math.random()*.6,"bandpass")}catch(e){}}
- FDS.thr0=thr;N.m.gain.setTargetAtTime(P.vo,t,.08);
+ FDS.thr0=thr;N.m.gain.setTargetAtTime(P.vo*sndV("eng"),t,.08);N.am.gain.setTargetAtTime(sndV("amb"),t,.1);
  /* kvílenie pneumatík je súvislé (fdAmb), štrk mimo cesty ostáva v krátkych dávkach */
  FDS.sk-=dt;const skid=(KEYS[" "]&&v>7)||(Math.abs(D.st)>.85&&v>24)||((KEYS.s||KEYS.arrowdown)&&D.v>22),grav=D.off&&v>5;if(grav&&FDS.sk<=0){FDS.sk=.22;try{SFX.noise(.24,.02,420,.7,0,"bandpass")}catch(e){}}
  try{fdAmb(a,N.a,dt,skid)}catch(e){if(!fdAmb.w){fdAmb.w=1;console.warn("fdamb",e)}}
@@ -421,7 +421,7 @@ function fdPeds2(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,{N,E}=sh.W.net,sp=Math.ab
   else if(e.st==="stand"){if(e.sx!=null){e.x=e.sx;e.y=e.sy;e.vx=e.fx*.3;e.vy=e.fy*.3}else fdPedPos(sh,e)}
   else{e.st="walk";continue}
   const d=Math.hypot(e.x-hp.x,e.y-hp.y);
-  if(d<1.25&&sp>1.5&&Math.abs(D.el||0)<1){e.dead=1;D.v*=.25;D.bumpT=1.5;try{SFX.play("crash")}catch(x){}award(0,-15,null,null);D.pedHit=(D.pedHit||0)+1;radio("Operačné: hliadka zrazila chodca! Na miesto ide záchranka a inšpekcia.","bolo-msg");D.msg="Zrazil si chodca. Reputácia −15.";D.msgT=7}
+  if(d<1.25&&sp>1.5&&Math.abs(D.el||0)<1){e.dead=1;D.v*=.25;D.bumpT=1.5;try{crashFx("ped",sp)}catch(x){}award(0,-15,null,null);D.pedHit=(D.pedHit||0)+1;radio("Operačné: hliadka zrazila chodca! Na miesto ide záchranka a inšpekcia.","bolo-msg");D.msg="Zrazil si chodca. Reputácia −15.";D.msgT=7}
   else if(e.st==="xgo"&&e.q&&e.q.xe!=null&&d<4.6&&sp>8.3&&!e.warn&&hPolyD(e.x,e.y,E[e.q.xe].pts)<HROAD[E[e.q.xe].type].w/2+.3){e.warn=1;D.pedWarn=(D.pedWarn||0)+1;award(0,-2,null,null);D.msg=e.q.xn!=null?"Nedal si prednosť chodcovi na priechode. Reputácia −2.":"Ohrozil si chodca na ceste. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}}
  if(sh.ents.some(e=>e.dead))sh.ents=sh.ents.filter(e=>!e.dead)}
 fdPeds=fdPeds2;
