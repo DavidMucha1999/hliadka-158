@@ -45,9 +45,10 @@ function fdCase_v1(c){const pc=fdProfile(c);if(pc.case)return pc.case;pc.fdLim=f
 function fdTarget(sh){const hp=sh.hp,fl=sh.fl,D=sh.dv,cx=Math.cos(fl.hd),sy=Math.sin(fl.hd);let best=null,bd=1e9;for(const c of sh.cars){if(!fdCarOk(c))continue;const dx=c.x-hp.x,dy=c.y-hp.y,f=dx*cx+dy*sy,l=Math.abs(-dx*sy+dy*cx);if(f<3||f>75||l>3.5+f*.13)continue;const sc=f+(c===D.tg?-12:0);if(sc<bd){bd=sc;best=c}}return best}
 function fdStep2(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,sp=Math.abs(D.v);for(const c of sh.cars)if(!c.fdI){c.fdI=1;if(fdCarOk(c)&&!FDK[c.kind]&&chance(.16))c.vf*=1.22+rnd()*.3}
  if(D.st2){const c=D.st2,d=Math.hypot(c.x-hp.x,c.y-hp.y);if(!sh.cars.includes(c)){D.st2=null;D.msg="Vozidlo zmizlo z dohľadu.";D.msgT=4;return}
-  if(c.flee){if(d<13)D.catchT=(D.catchT||0)+dt;else D.catchT=Math.max(0,(D.catchT||0)-dt*.5);D.lostT=d>450?(D.lostT||0)+dt:0;if(D.catchT>2.4){c.flee=false;c.hold=true;D.catchT=0;const k=fdCase(c);k.chased=true;k.chaseNote="Vodič zastavil až po prenasledovaní s majákmi.";sh.chases=(sh.chases||0)+1;radio("Vozidlo zastavuje. Dobrá práca, hliadka.");D.msg="Dobehnutý! Zastav za ním."}else if(D.lostT>8){c.flee=false;c.fdDone=1;D.st2=null;S.save.rep=Math.max(0,S.save.rep-3);persist();renderHUD();radio("Operačné: vozidlo sa vám stratilo. Pátranie preberá iná hliadka.");D.lost=(D.lost||0)+1;D.msg="Vozidlo ušlo. Reputácia −3.";D.msgT=5}return}
+  if(c.flee){if(d<13)D.catchT=(D.catchT||0)+dt;else D.catchT=Math.max(0,(D.catchT||0)-dt*.5);D.lostT=d>450?(D.lostT||0)+dt:0;if(D.catchT>2.4){c.flee=false;c.hold=true;D.catchT=0;fdFleeCase(c,"Vodič zastavil až po prenasledovaní s majákmi.");radio("Vozidlo zastavuje. Dobrá práca, hliadka.");D.msg="Dobehnutý! Zastav za ním."}else if(D.lostT>8){c.flee=false;c.fdDone=1;D.st2=null;S.save.rep=Math.max(0,S.save.rep-3);persist();renderHUD();radio("Operačné: vozidlo sa vám stratilo. Pátranie preberá iná hliadka.");D.lost=(D.lost||0)+1;D.msg="Vozidlo ušlo. Reputácia −3.";D.msgT=5}return}
+  if(d>220){D.awayT=(D.awayT||0)+dt;if(D.awayT>6){c.hold=false;c.fdDone=1;D.st2=null;D.awayT=0;if(D.siren){D.siren=false;try{sirenStop()}catch(e){}}D.msg="Zastavené vozidlo si nechal odísť.";D.msgT=4;return}}else D.awayT=0;
   if(c.v<.6&&d<28&&sp<1.2){D.openT=(D.openT||0)+dt;if(D.openT>.7){D.openT=0;fdOpen(c)}}else D.openT=0;return}
- const t=fdTarget(sh);if(t!==D.tg){D.tg=t;D.lockT=0}if(t){D.lockT+=dt;const k=t.v*3.6;t.fdMax=Math.max(t.fdMax||0,k);if(D.lockT>1.2&&!t.pc){fdProfile(t)}}
+ const t=fdTarget(sh);if(t!==D.tg){D.tg=t;D.lockT=0}if(t){D.lockT+=dt;const k=t.v*3.6,lm=fdLimOf(t);if(t.fdMaxL!==lm){t.fdMaxL=lm;t.fdMax=0}t.fdMax=Math.max(t.fdMax||0,k);if(D.lockT>1.2&&!t.pc){fdProfile(t)}}
  if(D.msgT>0){D.msgT-=dt;if(D.msgT<=0)D.msg=""}}
 function fdPull(){const sh=S.shift,D=sh.dv,c=D.tg;if(D.st2||!c||!fdCarOk(c))return;const k=fdCase(c),pc=c.pc;D.st2=c;D.tg=null;D.catchT=0;D.lostT=0;D.openT=0;if(!D.siren){D.siren=true;try{sirenStart()}catch(e){}}
  if(chance(Math.max(fleeChance(k,pc),c.fdFlee||0))){c.flee=true;radio("Vozidlo "+pc.plate+" nezastavuje! Prenasledujte ho.","bolo-msg");try{SFX.play("bad")}catch(e){}D.msg="Nezastavuje! Dobehni ho a drž sa tesne za ním.";D.msgT=0}else{c.hold=true;D.msg="Vozidlo zastavuje – zastav za ním.";D.msgT=0;try{SFX.play("radar")}catch(e){}}}
@@ -94,7 +95,7 @@ function fdAccept(){const sh=S.shift,D=sh.dv,C=D.call;if(!C||C.st!=="offer")retu
  else for(let i=0;i<C.I.cars;i++)C.props.push(fdProp(C.sp,1,i*7-3,i?-.35:.2));
  radio("Operačné: rozumiem, "+(S.save.callsign||"hliadka")+" preberá výjazd.")}
 function fdArrive(){const sh=S.shift,D=sh.dv,C=D.call;D.v=0;for(const k in KEYS)KEYS[k]=false;
- if(C.k==="sus"){const c=C.c0,pc=fdProfile(c);if(chance(.65))for(let i=0;i<30;i++){pc.case=null;const k=fdCase(c);if(k.viol.some(v=>FDWANT.includes(v.id)))break}C.st="site";fdOpen(c);return}
+ if(C.k==="sus"){const c=C.c0,pc=fdProfile(c);if(chance(.65))for(let i=0;i<30;i++){pc.case=null;pc.f2obs=null;const k=fdCase(c);if(k.viol.some(v=>FDWANT.includes(v.id)))break}C.st="site";fdOpen(c);return}
  C.st="site";const I=C.I,ok=I.ok||0,ord=I.o.map((t,i)=>i).sort(()=>Math.random()-.5);try{SFX.play("door")}catch(e){}
  openModal(`<div class="ev"><div class="ev-ic">${I.ic}</div><div><p class="eyebrow">Výjazd · ${esc(C.pl)}</p><h3 class="ev-t">${I.t}</h3></div></div><p>${I.q}</p><div class="fd-opts">${ord.map(i=>`<button class="btn" data-fo="${i}">${I.o[i]}</button>`).join("")}</div>`);
  document.querySelectorAll("#mbox [data-fo]").forEach(b=>b.onclick=()=>{const good=+b.dataset.fo===ok,fast=C.left>0,rep=good?(fast?2:1):-1,xp=award(good?45:10,rep,null,good?"drive":null);try{SFX.play(good?"fanfare":"bad")}catch(e){}
@@ -121,7 +122,8 @@ function fdHud3(g,w,h){const sh=S.shift,D=sh.dv,hp=sh.hp,fl=sh.fl,T=hTer(),nv=D.
 /* krok 4: bohatsie nahanacky – kontakt, smyk, unava, havaria, PIT manever, zataras, uhybanie premavky, hlasenia */
 
 
-function fdStopFlee(c,note,rmsg,msg){const sh=S.shift,D=sh.dv;c.flee=false;c.hold=true;D.catchT=0;D.lostT=0;const k=fdCase(c);k.chased=true;k.chaseNote=note;sh.chases=(sh.chases||0)+1;if(rmsg)radio(rmsg);D.msg=msg;D.msgT=0}
+function fdFleeCase(c,note){const sh=S.shift,s=S.save,k=fdCase(c);if(!k.viol.some(v=>v.id==="flee"))k.viol.push({id:"flee",sev:4,t:"Neuposlúchnutie výzvy na zastavenie a útek pred hliadkou"});k.sev=4;k.bribe=0;k.chased=true;k.chaseNote=note;sh.chases=(sh.chases||0)+1;s.stats.chases=(s.stats.chases||0)+1;if(s.week)s.week.chases=(s.week.chases||0)+1;return k}
+function fdStopFlee(c,note,rmsg,msg){const sh=S.shift,D=sh.dv;c.flee=false;c.hold=true;D.catchT=0;D.lostT=0;fdFleeCase(c,note);if(rmsg)radio(rmsg);D.msg=msg;D.msgT=0}
 function fdPit(c){const sh=S.shift,D=sh.dv,CH=D.chase,kmh=Math.abs(D.v)*3.6;D.bumpT=1.4;try{SFX.play("crash")}catch(e){}if(CH&&CH.pitT>0){D.v*=.7;return}const ok=chance(kmh<80?.7:.45);D.v*=ok?.45:.6;if(CH){CH.pit=(CH.pit||0)+1;CH.pitT=3}
  if(ok){if(kmh>=90){S.save.rep=Math.max(0,S.save.rep-1);persist();renderHUD()}if(CH)CH.how="pit";fdStopFlee(c,"Vozidlo zastavené služobným autom (vytlačenie z jazdnej dráhy).","Vozidlo je vytlačené a stojí. Dobrá práca.",kmh>=90?"Vytlačený, ale vo vysokej rýchlosti: reputácia −1. Zastav za ním.":"Vytlačený z cesty! Zastav za ním.")}
  else{if(CH)CH.slipT=1.2;D.msg="Náraz ho nezastavil. Skús to znova alebo sa drž tesne za ním.";D.msgT=4}}
@@ -133,7 +135,7 @@ function fdStep4(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,E=sh.W.net.E,c=D.st2;
  if(D.rbProp&&!D.st2&&!D.cur){D.rbT=(D.rbT||0)+dt;if(D.rbT>6){sh.cars=sh.cars.filter(x=>x!==D.rbProp);D.rbProp=null;D.rbT=0}}
  let CH=D.chase;if(c&&c.flee&&(!CH||CH.c!==c))CH=D.chase={c,t:0,e:c.e,slipT:0,pitT:0,sayT:5,max:0};if(!CH)return;
  if(!c||CH.c!==c){D.chase=null;return}
- if(!c.flee){if(!CH.end){CH.end=1;const bonus=CH.how==="rb"?15:25+Math.min(35,Math.round(CH.t*.6)),xp=award(bonus,1,null,"chase");D.msg=(D.msg?D.msg+" ":"")+`(+${xp} XP)`}return}
+ if(!c.flee){if(!CH.end){CH.end=1;const bonus=CH.how==="rb"?15:25+Math.min(35,Math.round(CH.t*.6)),xp=award(bonus,1,null,null);D.msg=(D.msg?D.msg+" ":"")+`(+${xp} XP)`}return}
  CH.t+=dt;CH.slipT=Math.max(0,CH.slipT-dt);CH.pitT=Math.max(0,CH.pitT-dt);const d=Math.hypot(c.x-hp.x,c.y-hp.y);CH.d=d;CH.max=Math.max(CH.max,c.v);
  if(c.e!==CH.e){CH.e=c.e;if(c.v>13&&CH.t>3&&chance(.22)){CH.slipT=1.5;if(d<120){D.msg="Dostal šmyk v zákrute – teraz ho dobehni!";D.msgT=3}}}
  let cap=1e3;if(CH.t>35)cap=Math.max(15,44-(CH.t-35)*.45);if(CH.slipT>0)cap=Math.min(cap,7);if(c.v>cap)c.v=Math.max(cap,c.v-22*dt);
@@ -171,7 +173,7 @@ function fdPeds_v1(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,{N,E}=sh.W.net,sp=Math.
   else if(e.st==="cross"&&Math.abs(e.off)<hw+.3&&d<4.6&&sp>8.3&&!e.warn){e.warn=1;D.pedWarn=(D.pedWarn||0)+1;award(0,-2,null,null);D.msg="Ohrozil si chodca na ceste. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}}
  if(sh.ents.some(e=>e.dead))sh.ents=sh.ents.filter(e=>!e.dead)}
 function fdTl(){const sh=S.shift,D=sh.dv,q=D.rq,{N,E}=sh.W.net;D.tl=null;if(!q||!E[q.ei])return;const e=E[q.ei];if(e.ow)return;const p=hPtAt(e.pts,e.cum,q.s),al=Math.cos(sh.fl.hd-p.a);if(Math.abs(al)<.45)return;const toB=al>0,ni=toB?e.b:e.a,rem=toB?e.len-q.s:q.s,n=N[ni];if(D.tlDone!=null&&(D.tlDone!==ni||rem>26))D.tlDone=null;if(!n||!n.tl||rem>95)return;const st=hTlState(n,q.ei,sh.fl.t);D.tl={st,rem};
- if(st==="r"&&rem<7.5&&rem>1&&D.v>3&&!D.siren&&D.tlDone!==ni){D.tlDone=ni;award(0,-2,null,null);D.red=(D.red||0)+1;D.msg="Prejazd na červenú bez majákov. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}else if(rem<7.5&&D.tlDone!==ni)D.tlDone=ni}
+ if(st==="r"&&rem<7.5&&(rem>1?D.v>3:D.v>.5)&&!D.siren&&D.tlDone!==ni){D.tlDone=ni;award(0,-2,null,null);D.red=(D.red||0)+1;D.msg="Prejazd na červenú bez majákov. Reputácia −2.";D.msgT=4;try{SFX.play("bad")}catch(x){}}else if(st!=="r"&&rem<7.5&&D.tlDone!==ni)D.tlDone=ni}
 const FDS={g:null,o1:null,o2:null,f:null,t:0,sk:0,wd:0};
 function fdSndStop(){if(!FDS.g)return;try{const a=FDS.ctx,t=a.currentTime;FDS.g.gain.cancelScheduledValues(t);FDS.g.gain.setTargetAtTime(0,t,.05);const o1=FDS.o1,o2=FDS.o2;setTimeout(()=>{try{o1.stop();o2.stop()}catch(e){}},300)}catch(e){}FDS.g=FDS.o1=FDS.o2=FDS.f=null}
 function fdSnd(dt){const a=SFX.ac();if(!a||S.save.drvSnd===false){fdSndStop();return}const D=S.shift.dv,v=Math.abs(D.v),t=a.currentTime;FDS.t=performance.now();
@@ -380,7 +382,7 @@ function fdOffStep(dt){const sh=S.shift,D=sh.dv,hp=sh.hp,{N,E}=sh.W.net,now=sh.f
   if(!c.fdRg||hTlGreen(n,c.e,now))continue;
   let clear=true;for(const o of sh.cars){if(o===c||o.park||o.v<2||o.e===c.e||!n.e.includes(o.e))continue;const oe=E[o.e];if((o.dir>0?oe.b:oe.a)===ni&&oe.len-o.t<32){clear=false;break}}
   c.fdRgo=clear;
-  if(clear&&rem<7&&!c.fdRd&&c.v>3){c.fdRd=1;c.fdRed=1;D.redSeen=(D.redSeen||0);if(Math.hypot(c.x-hp.x,c.y-hp.y)<140){fdSeen(c,"prešiel na červenú");D.redSeen++;if(!D.st2&&!D.cur&&!D.tg){D.msg=c.col[0]+" "+avName(c)+" prešlo na červenú!";D.msgT=5;try{SFX.play("radar")}catch(x){}}}}}
+  if(clear&&rem<7&&!c.fdRd&&c.v>3){c.fdRd=1;D.redSeen=(D.redSeen||0);if(Math.hypot(c.x-hp.x,c.y-hp.y)<140){c.fdRed=1;fdSeen(c,"prešiel na červenú");D.redSeen++;if(!D.st2&&!D.cur&&!D.tg){D.msg=c.col[0]+" "+avName(c)+" prešlo na červenú!";D.msgT=5;try{SFX.play("radar")}catch(x){}}}}}
  const t=D.tg;if(t&&fdCarOk(t)){const d=Math.hypot(t.x-hp.x,t.y-hp.y),lt=D.lockT||0;if(t.fdNoL&&(night?d<90:d<35&&lt>1))fdSeen(t,"nesvieti");if(t.fdWv&&d<70&&lt>1.5&&t.v>3)fdSeen(t,"kľučkuje");if(t.fdF&&d<28&&lt>1.2){if(t.fdF.includes("phone"))fdSeen(t,"mobil v ruke");if(t.fdF.includes("belt"))fdSeen(t,"bez pásu")}}}
 
 

@@ -2,6 +2,27 @@
 
 Najnovšie zmeny sú hore.
 
+## 29. 11. 2026
+
+- **Služba v civile:** nahraný dôkaz sa už dostane do prípadu aj vtedy, keď auto medzitým zmeral radar. Nahraný priestupok sa dá zapísať do záznamu (malý odstup a kľučkovanie majú vlastnú položku „Nebezpečná jazda“), takže bonus +30 % a štatistika dôkazov v civile fungujú.
+- **Hliadka za volantom:**
+  - vodič dobehnutý po naháňačke má v prípade útek pred hliadkou a patrí na útvar; útek má v zázname vlastnú položku (platí aj pre klasickú hliadku);
+  - úspešné naháňačky sa počítajú do týždenného prehľadu, štatistík a cieľov;
+  - radar porovnáva rýchlosť s limitom cesty, na ktorej bola nameraná – po odbočení auta na inú cestu sa meria odznova;
+  - jazda na červenú sa autu zapíše, len ak ju hliadka videla;
+  - pri výzve „Podozrivé vozidlo“ sedia pozorovania s výsledným prípadom;
+  - vlastný prejazd na červenú sa už nedá obísť pomalým nájazdom ani krátkym zapnutím majákov;
+  - zastavené vozidlo, od ktorého hliadka odíde, sa po chvíli uvoľní a dá sa zamerať ďalšie.
+- **Vrtuľník:**
+  - dokončenie misie už nezmaže ciele výziev, ktoré čakajú vo fronte;
+  - s vypnutým motorom sa palivo nemíňa; ak palivo dôjde na zemi mimo heliportu, vrtuľník odtiahnu na základňu ako pri núdzovom pristátí;
+  - automatické hlásenia posádky pri sledovaní auta už samy neukončia naháňačku;
+  - auto zastavené na zátarase je zadržané vždy (pôvodný režim);
+  - časový bonus sa počíta z pôvodného limitu, nie z predĺženého;
+  - prepojenie s autom, ktoré ušlo pozemnej hliadke, už neprepisuje názvy farieb ostatných áut;
+  - uzemnenie po havárii s asistentom letu trvá rovnako ako bez neho.
+- **Motorka a civilné auto:** vozidlo pridelené režimom, ktoré ešte nie je vo vozovom parku, servisuje útvar a neopotrebúva sa. Po povýšení sa motorka nestane predvoleným vozidlom obyčajnej hliadky. Tlačidlo na presun stanovišťa už neostáva viditeľné v režimoch bez stanovíšť.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.

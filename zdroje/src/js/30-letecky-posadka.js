@@ -144,7 +144,7 @@ const hxTick=(sh,dt)=>{const H=HXS(sh),fl=sh.fl,M=sh.mis,now=HXT();if(!fl)return
     if(M.ev&&M.ev.t>0&&!M.ev._hx){M.ev._hx=1;const ev=M.ev,key=ev.k==="L"?"1":ev.k==="R"?"2":ev.k==="S"?"3":"4",
       msg=({1:"Odbočil vľavo, hlásim stredisku.",2:"Odbočil vpravo, hlásim stredisku.",3:"Ide rovno cez križovatku, hlásim.",4:(ev.txt?ev.txt.charAt(0).toUpperCase()+ev.txt.slice(1):"Niečo sa deje")+", hlásim stredisku."})[key];
       ev._hxT=1.2;ev._hxK=key;ev._hxM=msg}
-    if(M.ev&&M.ev._hxT>0){M.ev._hxT-=dt;if(M.ev._hxT<=0&&M.ev.t>0){const ev=M.ev;try{hReport(ev._hxK);hxSay(H.seat==="op"?"Pilot":"Operátor",ev._hxM)}catch(e){}}}
+    if(M.ev&&M.ev._hxT>0){M.ev._hxT-=dt;if(M.ev._hxT<=0&&M.ev.t>0){const ev=M.ev,p0=M.prog;try{hReport(ev._hxK);if(S.shift.mis===M&&M.c&&M.tgt===M.c&&M.prog>p0)M.prog=p0;hxSay(H.seat==="op"?"Pilot":"Operátor",ev._hxM)}catch(e){}}}
     /* PILOT: operátor hlási polohu podľa hodín */
     if(H.seat==="pilot"&&now>X.cT){const d=Math.hypot(tg.x-hp.x,tg.y-hp.y);X.cT=now+(M.inV?11:6);
       hxSay("Operátor",(M.inV?"":"Strácam ho! ")+"Cieľ na "+hxClock(sh,tg.x,tg.y)+". hodine, "+hxDist(d)+".")}}

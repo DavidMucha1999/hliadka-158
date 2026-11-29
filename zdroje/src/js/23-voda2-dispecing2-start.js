@@ -225,7 +225,7 @@ function hNewMission(){
     if(M&&fled&&(M.t==="car"||M.t==="truck")&&M.c&&!M._linked){
       M._linked=1;
       M.c.plate=fled.plate;
-      if(fled.col&&M.c.col)M.c.col[0]=fled.col;
+      if(fled.col&&M.c.col){const cc=COLORS.find(x=>x[0]===fled.col);M.c.col=cc?cc.slice():[fled.col,M.c.col[1]]}
       M.desc=((fled.col?fled.col+" ":"")+(M.c.kind||"auto")).trim();
       M.det="EČV "+fled.plate+" · ušlo pozemnej hliadke";
       M.ind=["EČV "+fled.plate,fled.col?"farba: "+fled.col:""].filter(Boolean);
@@ -522,7 +522,7 @@ function hRoadblock(){
   }catch(err){}
   return hRoadblock_v1.apply(this,arguments);
 };
-function hArrest(M,msg){if(M&&M._stall)return;if(M)M._rbWin=1;return hArrest_v1.apply(this,arguments)};
+function hArrest(M,msg){if(M&&M._stall&&!M._rbHit)return;if(M)M._rbWin=1;return hArrest_v1.apply(this,arguments)};
 function hIdentPanel(o,best){
   const r=hIdentPanel_v3.apply(this,arguments);
   try{
@@ -547,6 +547,7 @@ function hCrash(msg){
     if(assist&&S.save&&S.shift){
       S.save.rep=Math.min(100,(S.save.rep||0)+5);
       S.shift.min=Math.max(0,S.shift.min-12);
+      if(S.shift._hold)S.shift._hold=S.shift.min+4;
       persist();
       document.querySelectorAll(".gains").forEach(g=>{if(g.textContent&&g.textContent.indexOf("20")>=0)g.innerHTML='<span class="n">−3 reputácia · −8 min</span>'});
       if(typeof h7Comm==="function")h7Comm("Stredisko","Asistent stlmil náraz. Misia padla, na stroji je menšia škoda.","STREDISKO");
