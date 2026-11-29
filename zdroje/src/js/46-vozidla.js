@@ -370,7 +370,7 @@ function avTrl(sp,o){const G=new Geo,L=sp.len,Z=x=>L/2-x,wheels=[],plates=[],col
 /* prives sa kresli ako samostatne vozidlo: os privesu sleduje tazne zariadenie auta, takze sa v zakrute lame */
 function avTow(sh,list){const hp=sh.hp,T=hTer(),N=G3.N||0;for(const c of sh.cars){const dx=c.x-hp.x,dy=c.y-hp.y;if(dx*dx+dy*dy>90000){c.avTw=null;continue}if(!c.avo&&!c.pol&&!c.emer&&c.kind!=="traktor")try{avO(c,false)}catch(e){}const o=c.avo;if(!o||!o.tow)continue;
   const spc=avSp(c),tsp=o.tow===3?SPECS.crv:SPECS.trl,d=tsp.len-tsp.wh[0],ca=Math.cos(c.a),sa=Math.sin(c.a),hx=c.x-ca*(spc.len/2+.1),hy=c.y-sa*(spc.len/2+.1);let w=c.avTw;if(!w||Math.hypot(w.x-hx,w.y-hy)>d+3)w=c.avTw={x:hx-ca*d,y:hy-sa*d};
-  let ux=hx-w.x,uy=hy-w.y;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;w.x=hx-ux*d;w.y=hy-uy*d;const a=Math.atan2(uy,ux),kc=tsp.len/2-tsp.wh[0],cx=w.x+ux*kc,cy=w.y+uy*kc;w.cx=cx;w.cy=cy;w.r=tsp.crv?2.5:1.9;
+  let ux=hx-w.x,uy=hy-w.y;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;w.x=hx-ux*d;w.y=hy-uy*d;const a=Math.atan2(uy,ux),kc=tsp.len/2-tsp.wh[0],cx=w.x+ux*kc,cy=w.y+uy*kc;w.cx=cx;w.cy=cy;w.r=tsp.crv?2.5:1.9;w.a=a;w.hl=tsp.len/2;w.hw=tsp.crv?1.15:.9;
   if(!o.towO)o.towO={color:["#e8eaec","#c9cdd2","#8f959c","#2f3640"][c.id%4],mk:"",police:false,liv:"SK",lc:"bb",lights:false,kn:"tw"+o.tow+c.id%6,tow:o.tow,tv:c.id%6,empty:1};
   list.push({sp:tsp,o:o.towO,d:-cy,x:cx,y:T(cx,cy)+(c.e3||0),yaw:Math.atan2(-Math.cos(a),-Math.sin(a)),dist:c.t||0,fl:[0,0,N*.35]})}}
 

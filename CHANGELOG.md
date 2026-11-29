@@ -31,6 +31,9 @@ Najnovšie zmeny sú hore.
 
 - **Drobnosti:** druhé únikové auto vo vrtuľníku prestane utekať, keď sa misia skončí; pešia záchrana v pôvodnom režime vrtuľníka postupuje, len kým posádka drží osobu v zábere; stratený pirát ciest sa vo vyhodnotení hliadky za volantom počíta raz, nie dvakrát.
 
+- **Nárazové zóny v hliadke za volantom:** náraz do vozidla sa počíta podľa skutočnej dĺžky a šírky oboch áut, nie kruhom okolo stredu. Tesné míňanie vo vedľajšom pruhu už nie je náraz, a naopak sa nedá prejsť cez koniec kamióna alebo autobusu. To isté platí pre prívesy a karavany.
+- **Hory mimo vozovky:** v horských oblastiach je terén na ceste a krajnici rovný, svahy sa začínajú až za ňou. Platí pre hliadku za volantom aj pre vrtuľník.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
