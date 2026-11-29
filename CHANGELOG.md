@@ -36,6 +36,9 @@ Najnovšie zmeny sú hore.
 
 - **Zvuk motora podľa vozidla (hliadka za volantom):** každé služobné vozidlo má vlastný motor – trojvalec, štvorvalce, diesel s klepotom, radový šesťvalec, dva rôzne V8, V10 a dvojvalec motorky. Otáčky sa riadia prevodmi: pri zrýchľovaní stúpajú a pri preradení spadnú, pri plnom plyne sa radí neskôr než pri voľnej jazde. Turbo sviští a pri ubratí plynu odfúkne, športové autá praskajú do výfuku, na začiatku služby motor naštartuje.
 
+- **Nové sirény a klaksón:** siréna má plnší zvuk s ozvenou a tri tóny – európsky dvojtón, dlhé kvílenie a rýchle kvílenie. V hliadke za volantom sa prepínajú klávesom J, klaksón je na H (pri zapnutých majákoch hlboká vzduchová húkačka). Nová siréna znie aj pri naháňačke v klasickej hliadke a na vode.
+- **Oprava klávesov v hliadke za volantom:** X (majáky) a L (vzor majákov) zachytávalo ovládanie vrtuľníka – X prepínalo nočné videnie. Teraz patria autu.
+
 ## 28. 11. 2026
 
 - **Vyklenuté boky:** boky áut už nie sú ploché. Karoséria je pri prahoch a pod oknami užšia a v strede širšia, blatníky nad kolesami výraznejšie vystupujú, ramená nad zadnými kolesami sú širšie a dvere majú hlbšie prehĺbenie. Kupé a športové auto to majú najvýraznejšie, bežné autá miernejšie, dodávka len trochu.
